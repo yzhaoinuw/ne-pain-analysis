@@ -1,0 +1,16 @@
+# Data never goes in git (source data lives in data/, read in place)
+data/
+*.mat
+*.npy
+*.npz
+*.h5
+*.tev
+*.tsq
+*.exp
+*.bin
+*.avi
+*.lif
+
+__pycache__/
+.pytest_cache/
+*.pyc

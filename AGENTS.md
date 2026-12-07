@@ -1,0 +1,108 @@
+# Guidelines and Tips for Agents
+
+This file is the first thing any agent (Claude, Codex, or other) should read when joining a session on this repo. It defines the runtime, the common tasks, the conventions, and the project-specific reminders.
+
+**Keep this file lean — aim for under 150 lines.** It is a quick-reference map, not a manual: when a topic needs more than a few tight lines, put the detail in the doc it points to and link there instead of growing this file. Generic treaty mechanics already live in [`treaty_docs/treaty_conventions.md`](treaty_docs/treaty_conventions.md); keep this file for the answers specific to *this* project.
+
+## Startup Rule
+
+At the beginning of a new chat or agent session for this project, read this file first and do not automatically read every markdown file in the repository. Use the [Documentation](#documentation) map below to decide which other files are relevant to the current task.
+
+## Runtime Environment
+
+When running code, tests, or the application for this repository, use:
+
+- **Python:** the conda env `glucose_ne_spectra` (Python 3.11: numpy, scipy, pandas, matplotlib, statsmodels, pytest, black), shared with the sister repos `GlucoseProjectFiberNE` and `ne-sleep-state-analysis`. Or call `~/.conda/envs/glucose_ne_spectra/bin/python` directly. Don't use the cluster's base Python (3.7, no numpy).
+- **Reading raw TDT tanks:** the `tdt` package is not in that env. Either `pip install tdt` into a scratch `--target` dir and put it on `sys.path`, or use the MATLAB reader vendored in `../GlucoseProjectFiberNE/extraction/tdt/`. Store names come back with a leading underscore (`blk.streams._465A`). One tank (~1.4 GB) reads in about a minute.
+- **Git:** RHEL 9 nodes have no system git; `module load git/2.50.1`.
+- **Treaty CLI:** its own venv, `~/.local/venvs/treaty/bin/treaty`.
+
+Typical startup:
+
+```
+module load git/2.50.1
+module load miniforge3/25.11.0-1 && conda activate glucose_ne_spectra
+```
+
+If `conda activate` complains about `conda init` (non-interactive shells), call the env's Python by its full path instead.
+
+After activation, use that environment for commands such as the verification command below, the app launch, import checks, and one-off scripts.
+
+## Common Tasks
+
+Short recipes for the things you'll usually do in a session.
+
+There is no analysis code yet (waiting on the design questions in [`project_overview.md`](project_overview.md#questions-worth-clarifying-later)). When code is added, put its run command and tests here.
+
+Verify the repo is in good shape — the CI-equivalent check:
+
+```
+~/.local/venvs/treaty/bin/treaty validate .
+```
+
+Pre-flight checklist before committing:
+
+- Once there is Python code: `black -l 110 --check <files>` (the sister repos' setting) and `python -m pytest -q tests`.
+- Verification is green: `~/.local/venvs/treaty/bin/treaty validate .`
+- `git status` shows nothing from `data/` and no data files (`.mat`, `.tev`, `.bin`, `.avi`, …) staged; see `.gitignore`.
+- A new `treaty_docs/work_log.md` entry records the decisions made and the verification commands actually run — see [When To Update Treaty Docs](#when-to-update-treaty-docs).
+
+## When To Update Treaty Docs
+
+At the end of any substantive work session, prepend an entry to `treaty_docs/work_log.md` and bring `treaty_docs/next_steps.md` in line with it — unless the user asks you not to document it, says it is off the book, or the exchange was clearly trivial.
+
+The rule that decides what goes in: **the work log records decisions about the project, not the content of the work produced.** The work itself is already in version control; the reasoning behind it is not. See [Work Log Discipline](treaty_docs/treaty_conventions.md#work-log-discipline) for what counts as substantive, what to skip, and how an entry is structured.
+
+## Branch Handoff Discipline
+
+Before switching away from an experimental or feature branch, fully resolve the work on that branch: confirm it holds all intended changes, that they are committed, and whether the user expects them merged, pushed, or intentionally parked.
+
+Do not switch to the integration branch (`main`) or start new work elsewhere while important experimental-branch changes are only local, unmerged, or unverified. Pre-switch checks and the recovery procedure: [Branch Handoff](treaty_docs/treaty_conventions.md#branch-handoff).
+
+## Updating The Treaty
+
+Pulling upstream treaty refinements into this project is a maintainer's call — only do it when asked, and note it is distinct from updating `treaty_docs/work_log.md` / `treaty_docs/next_steps.md` content (above).
+
+`treaty diff` shows this project's section-level drift from the template version it is pinned to; `treaty update --dry-run` previews the merge; `treaty update` applies it as a three-way merge and can leave conflict markers to resolve. Procedure: [Updating The Treaty](treaty_docs/treaty_conventions.md#updating-the-treaty).
+
+## Documentation
+
+Read these documents only as needed. The map below names each file and when it's worth opening.
+
+- `treaty_docs/treaty_conventions.md` — the generic treaty mechanics: work-log criteria and structure, dated-entry and rotation rules, branch handoff, and how `treaty update` behaves. Maintained upstream — prefer not to edit it.
+- `treaty_docs/work_log.md` and `treaty_docs/work_log_archive/` — recent implementation history, decisions, experiment outcomes, and verification breadcrumbs. Default to reading the two most recent dated entries; find anchors with `rg -n '^## [0-9]{4}-[0-9]{2}-[0-9]{2}' treaty_docs/work_log.md`.
+- `treaty_docs/next_steps.md` — unfinished work from previous sessions. The "Currently Hot" pointer at the top names the active threads; read it first.
+- `project_overview.md` — codebase structure, for onboarding or when a task touches an unfamiliar area. "What Looks Active vs. Legacy" and "Authored vs. Derived" are the two maps to check before editing anything.
+- `README.md` — user-facing setup, packaging, usage, and input-file expectations.
+- `CONTRIBUTING.md` (if present) — collaboration workflow, branch/test expectations, documentation conventions.
+
+The same anchor-grep pattern works for any structured Markdown doc in the repo — `grep -n '^## ' <file>` for the section map, then a targeted slice read rather than loading the whole file.
+
+## Commit Message Guidelines
+
+- A short title line.
+- A short body with flat bullet points when a commit bundles several user-requested changes.
+- Bullets describe high-level added or changed behavior, not implementation details. For feature commits, mention only the user-facing behavior.
+- Do not mention tests, docs, project memory updates, or behind-the-scenes implementation in a feature commit message unless that internal work is itself the commit's main purpose.
+
+## Git Ownership Note
+
+If Git reports a "detected dubious ownership" warning for this repo, mark the repository as safe rather than changing OS-level ownership:
+
+```
+git config --global --add safe.directory <absolute path to this repo>
+```
+
+Use forward slashes on Windows (`C:/path/to/repo`); quote the path on macOS / Linux (`"$HOME/path/to/repo"`).
+
+## Project-Specific Reminders
+
+Add domain-specific gotchas here. These are the things that aren't obvious from reading the code and that an agent would otherwise have to learn the hard way. This section, plus Runtime Environment and Common Tasks above, is where your project's own conventions belong — adding sections here always merges cleanly on `treaty update`.
+
+- **Purpose:** the PI (Maiken) wants more out of Tina's data on how sleep and pain alter NE oscillations. Tina has already analysed it; ours should add to, not repeat, hers. The design (what "pain" is compared against) is still unknown — don't pick a comparison before the answers to the 2026-12-07 email are recorded in `treaty_docs/next_steps.md`. Write anything meant for the PI or Tina in plain terms.
+- **`data/` is the only copy of the upload.** It was moved (not copied) here from `BrainFlowZZZ/Tina/FOR YUE/` on 2026-12-07. Read it in place and never modify, rename or clean it. The GitHub remote is public: push code, results, figures and docs only, never data.
+- **Not this project:** the rest of `BrainFlowZZZ/Tina/` (midazolam miniscope movies, vessel-diameter MATLAB code, `readme.txt` about pulsatility) is a 2023 project.
+- **Fiber mapping:** in a TDT session folder `..._MouseX_MouseY...`, MouseX is fiber A (`465A`/`405A`/`560B`) and MouseY fiber C (`465C`/`405C`/`560D`), even when the name order differs between runs. Verified in 2 sessions only; when extracting from tanks, confirm by correlating with the mouse's `*_scored.mat` `ne`.
+- **Use the `*_scored.mat` files first.** They already hold aligned `ne` (10.17 Hz ΔF/F), 1-s `sleep_scores` (0/1/2 = Wake/NREM/REM, −1 unscored) and EEG/EMG, the same format `../ne-sleep-state-analysis/ne_by_state.py` reads. `FullHypno` uses SleepScore codes 1/2/4 instead. Go to the raw tanks only for things they lack (405, the albumin channel, full rate).
+- **Red channel = fluorescent albumin** (blood-volume tracer, the lab's usual one in these experiments), on `560B`/`560D`. `560A`/`560C` are empty.
+- **One value per mouse** in statistics, as in the sister repos; never treat seconds or epochs as independent samples. Four mice have within-run repeat sessions; which to use is an open question.

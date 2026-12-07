@@ -1,0 +1,114 @@
+# Project Overview
+
+This document orients a new agent (or human collaborator) to the codebase. It's the single most valuable artifact for getting useful work done quickly. Keep it current — when the active code path changes, update the relevant sections here.
+
+## What This Repo Is
+
+An analysis repo for Tina's fiber photometry + EEG/EMG experiments on **how sleep and pain alter norepinephrine (NE) oscillations** in mice. The PI (Maiken) asked for it in December 2026, after the glucose NE spectra work (`../GlucoseProjectFiberNE`). Tina has already analysed the data herself; the aim is to get more out of it.
+
+There is **no analysis code yet**. The design and the exact question are pending (see [Questions Worth Clarifying Later](#questions-worth-clarifying-later)). When code arrives, expect Python 3.11 (numpy, scipy, pandas, matplotlib), as in the sister repos, which have reusable pieces: spectra (`../GlucoseProjectFiberNE/spectra/`), TDT extraction (`../GlucoseProjectFiberNE/extraction/`, MATLAB) and NE by sleep state (`../ne-sleep-state-analysis/ne_by_state.py`).
+
+## Active Runtime Path
+
+None yet.
+
+## Repo Structure Map
+
+```text
+ne-pain-analysis/
+|- AGENTS.md
+|- CLAUDE.md                 # pointer to AGENTS.md
+|- project_overview.md
+|- README.md
+|- data/                     # the recordings, gitignored (see User Data Expectations)
+|- treaty_docs/
+|  |- treaty_conventions.md
+|  |- next_steps.md
+|  |- work_log.md
+|  |- work_log_archive/
+|- .copier-answers.yml       # treaty template pin
+```
+
+## What Looks Active vs. Legacy
+
+### Active / relevant now
+
+- [`data/`](data/): the only content so far.
+
+### Likely older or secondary
+
+- None yet.
+
+## Authored vs. Derived
+
+### Authored — hand-edit these
+
+- The Markdown docs.
+
+### Derived — never hand-edit; regenerate instead
+
+- [`.copier-answers.yml`](.copier-answers.yml): written by `treaty init` / `treaty update`.
+- In `data/`, the `*_scored.mat` and `*_FullHypno.mat` files were derived (by the experimenters, Nov 2026) from the TDT tanks and the Viewpoint hypnograms. We did not make them and have no script for them.
+
+## Tests And Fixtures
+
+None yet.
+
+## User Data Expectations
+
+**Origin:** uploaded on 2026-12-03 to `/gpfs/fs3/archive/dkell12_lab/BrainFlowZZZ/Tina/FOR YUE/`, and moved here as `data/` on 2026-12-07 (a plain rename on the same filesystem; contents untouched). The rest of `BrainFlowZZZ/Tina/` is a 2023 midazolam miniscope vessel-pulsatility project (`.lif` movies, `skc_*.m` / `kasb_results.m`, a `readme.txt` about pulsatility) and is not part of this project.
+
+**Layout:** `data/First run/` (March 2025, plus 2025-04-05) and `data/Second run/` (May 13–18, 2025). Each run has:
+
+- `Tina_2FP_NE_Alb-<block>/<session>/`: a TDT Synapse tank (`.tev/.tsq/...`, `StoresListing.txt`), one session = **two mice on two fibers**. Stores at ~1017.3 Hz: fiber 1 = `465A` (NE), `405A` (isosbestic), `560B` (red, albumin); fiber 2 = `465C`, `405C`, `560D`. `560A`/`560C` are near zero (560 nm light read on the green detector) and can be ignored. `Tick` = 1 s ticks; `PtC0`/`Pu1/` = one sync pulse at start. No injection or stimulus markers.
+- `EEG_EMG/<mouse>/`: Viewpoint/SleepScore files (`.bin` EEG/EMG/TTL at 512 Hz, `.exp` XML metadata, `.avi` video at 15 fps, `quantitatif*.xls` hourly sleep summaries), plus:
+  - `M<id>_<run>_FullHypno.mat`: `FullHypno`, 1-s hypnogram in SleepScore codes (1 Wake, 2 NREM/SWS, 4 REM/PS, 0 unscored).
+  - `M<id>_<run>_scored.mat`: sleep-scoring app format. `sleep_scores` (1 s; 0 Wake, 1 NREM, 2 REM, −1 unscored; equals `FullHypno` remapped, checked in all 26), `ne` (ΔF/F %, `ne_frequency` ≈ 10.172 Hz, already aligned to the EEG), `eeg`, `emg` (`eeg_frequency` ≈ 512 Hz), `video_name`, `video_start_time`, `num_class = 3`. `ne_standardized` is all NaN (unused placeholder).
+
+**Fiber-to-mouse mapping:** in a session folder named `..._MouseX_MouseY...`, **MouseX is on fiber A and MouseY on fiber C**. Verified by correlating `ne` with the raw stores (r = 1.00 with the matching 465, ~0 s lag) in `050325_Mouse3_Mouse1` and `Mouse11_Mouse13_150525` (where the name order is reversed relative to the first run). Assumed, not checked, for the other sessions. The two single-mouse sessions (`050425_Mouse3.2`, `080325_Mouse1_2`) are unchecked.
+
+**Sessions** (start time from `StoresListing.txt`):
+
+| Run | Session folder | Fiber A | Fiber C | Start |
+|---|---|---|---|---|
+| 1 | `050325_Mouse3_Mouse1` | 3 | 1 | 2025-03-05 10:16 |
+| 1 | `050325_Mouse9_Mouse5` | 9 | 5 | 2025-03-05 14:39 |
+| 1 | `060325_Mouse13_Mouse11` | 13 | 11 | 2025-03-06 08:45 |
+| 1 | `060325_Mouse17_Mouse15` | 17 | 15 | 2025-03-06 12:49 |
+| 1 | `070325_Mouse9_2_Mouse23` | 9 (repeat) | 23 | 2025-03-07 08:45 |
+| 1 | `070325_Mouse21_Mouse19` | 21 | 19 | 2025-03-07 12:45 |
+| 1 | `080325_Mouse1_2` | 1 (repeat), fiber unchecked | | 2025-03-08 08:45 |
+| 1 | `050425_Mouse3.2` | 3 (repeat), fiber unchecked | | 2025-04-05 08:45 |
+| 2 | `Mouse3_Mouse1_130525` | 3 | 1 | 2025-05-13 08:46 |
+| 2 | `Mouse9_Mouse5_140525` | 9 | 5 | 2025-05-14 08:45 |
+| 2 | `Mouse11_Mouse13_150525` | 11 | 13 | 2025-05-15 08:54 |
+| 2 | `Mouse15_Mouse17_160525` | 15 | 17 | 2025-05-16 08:50 |
+| 2 | `Mouse19_Mouse21_170525` | 19 | 21 | 2025-05-17 08:50 |
+| 2 | `Mouse23_Mouse11.2_180525` | 23 | 11 (repeat) | 2025-05-18 08:55 |
+
+**Caveats found so far:**
+
+- `ne` sits near 0 in every recording (mean −0.2 to +1.8 %), consistent with ΔF/F against a 405 fit over the whole recording, as in Mie's data used by `ne-sleep-state-analysis`. How it was made is not documented here; the raw tanks allow re-extraction.
+- The first-run repeats `Mouse1_2` and `Mouse3_2` are about 4× noisier than the rest (`ne` SD ~11.6 vs. 1–5 %).
+- First-run start times range from 08:45 to 14:39; all second-run sessions start ~08:50. Time of day may confound a run 1 vs. run 2 comparison.
+- `Second run/EEG_EMG/Mouse5_140525` and `Mouse9_140525` have 5 h of EEG, but `ne` is NaN after 182.5 min (the photometry ran ~3 h).
+- `First run/Tina_2FP_NE_Alb-250305-101641/050325_Mouse9_Mouse5/Mouse5.mat` is an older copy (May 2025) with empty `sleep_scores`; use `First run/EEG_EMG/Mouse5/` instead.
+- The red channel (`560B`/`560D`) is fluorescent albumin, the lab's usual blood-volume tracer. In the two mice checked it rises ~2 % in REM while 465 falls ~5 %.
+- Mac/Windows clutter (`.DS_Store`, `desktop.ini`, `cache/`, empty `.csv`/`.act` files) is left as uploaded.
+
+## Practical Mental Model
+
+1. [`README.md`](README.md)
+2. This file's [User Data Expectations](#user-data-expectations)
+3. [`treaty_docs/next_steps.md`](treaty_docs/next_steps.md)
+
+## Questions Worth Clarifying Later
+
+Sent to Maiken and Tina by email on 2026-12-07 (only questions whose answers change the analysis):
+
+1. Is the pain comparison first run vs. second run in the same mice, or pain vs. control mice? If groups, which mice are in which?
+2. What has Tina already found, and what would she most like to learn about NE that she hasn't got yet?
+3. Should we analyse the albumin (560 nm) signal alongside NE, or focus on NE?
+4. Mice 1, 3, 9 and 11 were recorded twice in the same run. Which session should we use?
+
+Held back on purpose (don't change the method): the pain model, who scored the sleep, brain region, sex/genotype, why the two May 14 EEG files run 5 h.
