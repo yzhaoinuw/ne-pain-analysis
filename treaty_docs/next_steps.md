@@ -6,8 +6,8 @@ Use this checklist alongside `work_log.md`.
 
 Active threads — read these first to know what work is in flight:
 
-- [Analysis plan for Tina's questions](#analysis-plan-for-tinas-questions-claude-opus-5-5-effort-low): design, groups, usable sessions and her methods are all in (2026-12-09). Next: step 1 (NREM NE oscillations, her settings) and step 2 (albumin from the tanks).
-- [Follow-ups for Tina](#follow-ups-for-tina-claude-opus-5-5-effort-low): the EEG channel answer goes back to her; nothing blocks the analysis.
+- [Analysis plan for Tina's questions](#analysis-plan-for-tinas-questions-claude-opus-5-5-effort-low): step 1 done (2026-12-09): no SNI effect on NREM NE oscillations in this cohort, by her method or ours. Next: step 2 (albumin from the tanks).
+- [Follow-ups for Tina](#follow-ups-for-tina-claude-opus-5-5-effort-low): the EEG channel answer and the step 1 result go back to her; nothing blocks the analysis.
 
 When an agent (or human) creates or significantly updates a thread/plan here, include model + version, effort/thinking mode, and token budget (if known) in parentheses after the thread name or at the end of the status line, using the same compact convention as `work_log.md`.
 
@@ -15,7 +15,8 @@ When an agent (or human) creates or significantly updates a thread/plan here, in
 
 Status: ready to start (updated 2026-12-09). The Q-numbers are Tina's questions in [`project_overview.md`](../project_overview.md#study-design-tinas-answers-2026-12-09); sessions per mouse and her methods are in its [second-reply section](../project_overview.md#groups-usable-recordings-and-tinas-methods-2026-12-09). Design: SNI (1, 3, 5, 9, 11) vs. sham (13–23 odd), run 1 vs. run 2; the pain effect is the run 2 − run 1 change in SNI against sham. One value per mouse per run. Mouse 9 run 2 is noisy: report with and without it.
 
-- [ ] 1. **NREM NE oscillations (Q3, Q7 for NE)** from the scored `ne` (already her smoothed trace). First reproduce her numbers exactly (bouts joined, `findpeaks` distance 10 s, prominence 1.5; amplitude = per-bout 90th − 10th percentile). Then our version: detect peaks within each bout (no false peaks at the joins), a minimum bout length, and a prominence relative to the mouse's own signal. **Her fixed prominence of 1.5 % ties the peak rate to signal size:** a smaller run 2 signal (sensor or fiber change) gives fewer peaks above 1.5 %, so frequency and amplitude are not independent measures; the infraslow spectral peak (`../GlucoseProjectFiberNE/spectra/`) gives a frequency that doesn't depend on amplitude. Regularity: CV of peak-to-peak intervals, spectral peak width.
+- [x] 1. **NREM NE oscillations (Q3, Q7 for NE)**: `ne_oscillations.py` (2026-12-09). Her higher rate and amplitude in SNI is **not reproduced**: no measure's run 2 − run 1 change differs between SNI and sham (all p ≥ 0.15, with or without mouse 9 day 30), at any threshold 0.5–3 %. Her method counts ~15 % more peaks than the continuous count (median ratio 0.85), the same in both groups. Open: whether to weight bouts by length in her amplitude; a mixed model if Tina wants baseline differences tested too. Original plan:
+  from the scored `ne` (already her smoothed trace). First reproduce her numbers exactly (bouts joined, `findpeaks` distance 10 s, prominence 1.5; amplitude = per-bout 90th − 10th percentile). Then our version: detect peaks within each bout (no false peaks at the joins), a minimum bout length, and a prominence relative to the mouse's own signal. **Her fixed prominence of 1.5 % ties the peak rate to signal size:** a smaller run 2 signal (sensor or fiber change) gives fewer peaks above 1.5 %, so frequency and amplitude are not independent measures; the infraslow spectral peak (`../GlucoseProjectFiberNE/spectra/`) gives a frequency that doesn't depend on amplitude. Regularity: CV of peak-to-peak intervals, spectral peak width.
 - [ ] 2. **Albumin extraction from the tanks** (`560B`/`560D`, plus `405`): ΔF/F processed like her NE (same moving average, ×100 downsample), aligned to `ne` by correlating the tank `465` with `ne`. Also confirms the fiber A/C mapping in all 14 sessions.
 - [ ] 3. **Albumin oscillations (Q1, Q7)**: same measures as step 1 on albumin.
 - [ ] 4. **NE-albumin coupling in NREM (Q2, Q4, Q5)**: cross-correlation, peak r and lag (Q2, Q4); per NE cycle, albumin response size against NE amplitude, slope per mouse (Q5).
@@ -34,6 +35,7 @@ Ideas of our own to offer Tina:
 
 - [ ] Tell her the EEG answer: only `EMG`, `EEGFP`, `TTL` were recorded in these files, so `Data(2,:)` is `EEGFP`, not `EEG2`, and it's the channel in the scored files (user to send).
 - [ ] Optional, only if we re-extract NE: the 405 fit window she used.
+- [ ] Step 1 result for her (user decides how): not reproduced in this cohort; her joined-bout method and our continuous count agree on that. NE peaks in NREM often fall inside MAs, which her joins cut out.
 
 ## Done: design answers (2026-12-09)
 

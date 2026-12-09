@@ -10,6 +10,19 @@ Update this log at the end of any substantive work session unless the user expli
 
 ## 2026-12-09
 
+### Step 1: NREM NE oscillations, Tina's method vs. ours (claude-opus-5-5, effort low)
+
+- Added `sessions.py` (groups, chosen recording per mouse/run, MA rule) and `ne_oscillations.py` with tests; outputs in `results/` and `figures/ne_oscillations/`, tracked as in the sister repos.
+- Her method reproduced with MATLAB's `findpeaks` order (prominence before distance; scipy does the reverse and can drop prominent peaks, covered by a test) and MATLAB `prctile` interpolation (numpy `hazen`). Run on the scored `ne` at 10.17 Hz, not her 1017 Hz trace; the smoothing makes the difference small but it is not an exact copy.
+- **Correction to what was told to the user earlier today:** the "~30 % fewer peaks without joining" counted only peaks whose apex is scored NREM. The example figure showed most of the excluded peaks sit inside microarousals, the known NE-peak/MA pairing, and her joins stand in for many of them. Peaks are now counted in NREM + MA (wake <= 14 s between NREM). Joining then inflates her rate by ~15 % (median ratio 0.85), the same in both groups (SNI 0.85, sham 0.85). The earlier hint that SNI peaks became less regular (CV p = 0.004 within SNI) came from the NREM-only count and went away (group p = 0.29).
+- Dropped a threshold scaled to each recording's spread: in the two weakest recordings (mouse 9 and 13, day 30; spread ~1.6 %) it fell to ~0.8 % and counted noise. The threshold sweep (0.5–3 %) is used instead to show amplitude is not driving the result.
+- Result: no SNI vs. sham difference in the run change for any measure (rate, amplitude, peak prominence, irregularity, NE peak before wake, bout length), all p ≥ 0.15 (most > 0.3), n = 5 vs. 6, uncorrected. Her earlier-cohort finding (higher rate and amplitude in SNI) is not reproduced here.
+- Verification:
+  - `python -m pytest -q tests` (7 passed); `black -l 110 --check *.py tests`
+  - `python ne_oscillations.py`
+  - `~/.local/venvs/treaty/bin/treaty validate .`
+  - `git status`: no data or `reference/` files staged
+
 ### Tina's second reply: groups, usable sessions, her methods; EEG channel checked (claude-opus-5-5, effort low)
 
 - Groups: SNI = 1, 3, 5, 9, 11; sham = 13–23 odd. That resolves the confound raised earlier (pain vs. time since implant): the effect is now the run change in SNI against sham.

@@ -6,11 +6,12 @@ This document orients a new agent (or human collaborator) to the codebase. It's 
 
 An analysis repo for Tina's fiber photometry + EEG/EMG experiments on **how sleep and pain alter norepinephrine (NE) oscillations** in mice. The PI (Maiken) asked for it in December 2026, after the glucose NE spectra work (`../GlucoseProjectFiberNE`). Tina has already analysed the data herself; the aim is to get more out of it.
 
-There is **no analysis code yet**. The design and Tina's questions are in [Study Design](#study-design-tinas-answers-2026-12-09); a few details are still open ([Questions Worth Clarifying Later](#questions-worth-clarifying-later)). When code arrives, expect Python 3.11 (numpy, scipy, pandas, matplotlib), as in the sister repos, which have reusable pieces: spectra (`../GlucoseProjectFiberNE/spectra/`), TDT extraction (`../GlucoseProjectFiberNE/extraction/`, MATLAB) and NE by sleep state (`../ne-sleep-state-analysis/ne_by_state.py`).
+The design and Tina's questions are in [Study Design](#study-design-tinas-answers-2026-12-09). Analysis is one top-level script per step of the plan in `treaty_docs/next_steps.md`, in Python 3.11 (numpy, scipy, pandas, matplotlib), as in the sister repos, which have reusable pieces: spectra (`../GlucoseProjectFiberNE/spectra/`), TDT extraction (`../GlucoseProjectFiberNE/extraction/`, MATLAB) and NE by sleep state (`../ne-sleep-state-analysis/ne_by_state.py`).
 
 ## Active Runtime Path
 
-None yet.
+- [`sessions.py`](sessions.py): groups, the chosen recording per mouse and run (from Tina's overview), loading a `*_scored.mat`, bouts and the microarousal rule (wake bout <= 14 s between NREM). Every analysis script imports it.
+- [`ne_oscillations.py`](ne_oscillations.py): step 1, NREM NE oscillation rate, amplitude and regularity (Q3, Q7). Reproduces Tina's method (bouts joined, MATLAB `findpeaks` order: prominence before distance) next to ours (continuous trace, peaks in NREM or MA). Writes `results/ne_oscillations/` (`per_recording.csv`, `stats.csv`, `stats_summary.txt`) and `figures/ne_oscillations/`.
 
 ## Repo Structure Map
 
@@ -20,6 +21,10 @@ ne-pain-analysis/
 |- CLAUDE.md                 # pointer to AGENTS.md
 |- project_overview.md
 |- README.md
+|- sessions.py               # groups, chosen recording per mouse/run, loaders, MA rule
+|- ne_oscillations.py        # step 1: NREM NE oscillations
+|- results/, figures/        # outputs, tracked
+|- tests/
 |- data/                     # the recordings, gitignored (see User Data Expectations)
 |- reference/                # Tina's material, gitignored: earlier figure, per-mouse overview (.docx), her MATLAB NE/spindle code
 |- treaty_docs/
@@ -34,7 +39,7 @@ ne-pain-analysis/
 
 ### Active / relevant now
 
-- [`data/`](data/): the only content so far.
+- `sessions.py`, `ne_oscillations.py`, and [`data/`](data/) (read in place).
 
 ### Likely older or secondary
 
@@ -44,16 +49,17 @@ ne-pain-analysis/
 
 ### Authored — hand-edit these
 
-- The Markdown docs.
+- The Markdown docs, `sessions.py`, the analysis scripts and `tests/`.
 
 ### Derived — never hand-edit; regenerate instead
 
 - [`.copier-answers.yml`](.copier-answers.yml): written by `treaty init` / `treaty update`.
+- `results/` and `figures/`: written by the scripts; rerun the script instead of editing.
 - In `data/`, the `*_scored.mat` and `*_FullHypno.mat` files were derived (by the experimenters, Nov 2026) from the TDT tanks and the Viewpoint hypnograms. We did not make them and have no script for them.
 
 ## Tests And Fixtures
 
-None yet.
+`tests/test_ne_oscillations.py`: synthetic traces only (no data needed), covering the MATLAB peak order, the joining effect, the amplitude dependence of a fixed threshold, NaN tails and the MA rule.
 
 ## User Data Expectations
 

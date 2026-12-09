@@ -32,7 +32,14 @@ After activation, use that environment for commands such as the verification com
 
 Short recipes for the things you'll usually do in a session.
 
-There is no analysis code yet (waiting on the design questions in [`project_overview.md`](project_overview.md#questions-worth-clarifying-later)). When code is added, put its run command and tests here.
+NREM NE oscillations (step 1; ~20 s; writes `results/ne_oscillations/` and `figures/ne_oscillations/`, both tracked):
+
+```
+python ne_oscillations.py
+python -m pytest -q tests
+```
+
+Which recording to use per mouse and run lives in `sessions.py`; change it there, not per script.
 
 Verify the repo is in good shape — the CI-equivalent check:
 
@@ -42,7 +49,7 @@ Verify the repo is in good shape — the CI-equivalent check:
 
 Pre-flight checklist before committing:
 
-- Once there is Python code: `black -l 110 --check <files>` (the sister repos' setting) and `python -m pytest -q tests`.
+- `black -l 110 --check *.py tests` (the sister repos' setting) and `python -m pytest -q tests`. If a script changed, rerun it and check that its `stats_summary.txt` changed only where you meant it to.
 - Verification is green: `~/.local/venvs/treaty/bin/treaty validate .`
 - `git status` shows nothing from `data/` and no data files (`.mat`, `.tev`, `.bin`, `.avi`, …) staged; see `.gitignore`.
 - A new `treaty_docs/work_log.md` entry records the decisions made and the verification commands actually run — see [When To Update Treaty Docs](#when-to-update-treaty-docs).
@@ -106,5 +113,6 @@ Add domain-specific gotchas here. These are the things that aren't obvious from 
 - **Fiber mapping:** in a TDT session folder `..._MouseX_MouseY...`, MouseX is fiber A (`465A`/`405A`/`560B`) and MouseY fiber C (`465C`/`405C`/`560D`), even when the name order differs between runs. Verified in 2 sessions only; when extracting from tanks, confirm by correlating with the mouse's `*_scored.mat` `ne`.
 - **Use the `*_scored.mat` files first.** They already hold aligned `ne` (10.17 Hz ΔF/F), 1-s `sleep_scores` (0/1/2 = Wake/NREM/REM, −1 unscored) and EEG/EMG, the same format `../ne-sleep-state-analysis/ne_by_state.py` reads. `FullHypno` uses SleepScore codes 1/2/4 instead. Go to the raw tanks only for things they lack (405, the albumin channel, full rate).
 - **Scored `ne` is already smoothed** (Tina's 1000-sample moving average at 1017 Hz, then ×100 downsampling), so her peak settings apply to it directly. **Only one EEG channel exists:** every `.exp` has just `EMG`, `EEGFP`, `TTL` switched on, and scored `eeg` = `EEGFP`; `EEG2`/`EEG3` were never recorded.
+- **NE peaks in NREM often fall in microarousals** (MA = wake bout <= 14 s between NREM, `sessions.ma_mask`). Count NREM + MA as one unit for oscillation measures; NREM-only peak counts miss about a sixth of the peaks.
 - **Red channel = fluorescent albumin** (blood-volume tracer, the lab's usual one in these experiments), on `560B`/`560D`. `560A`/`560C` are empty.
 - **One value per mouse** in statistics, as in the sister repos; never treat seconds or epochs as independent samples. Four mice have within-run repeat sessions; use the one picked in the overview's per-mouse table.
