@@ -17,3 +17,6 @@ __pycache__/
 
 # Unpublished material from the experimenters (public remote)
 reference/
+
+# Traces extracted from the raw tanks (data, regenerate with extract_albumin.py)
+derived/

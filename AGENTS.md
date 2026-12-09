@@ -13,7 +13,7 @@ At the beginning of a new chat or agent session for this project, read this file
 When running code, tests, or the application for this repository, use:
 
 - **Python:** the conda env `glucose_ne_spectra` (Python 3.11: numpy, scipy, pandas, matplotlib, statsmodels, pytest, black), shared with the sister repos `GlucoseProjectFiberNE` and `ne-sleep-state-analysis`. Or call `~/.conda/envs/glucose_ne_spectra/bin/python` directly. Don't use the cluster's base Python (3.7, no numpy).
-- **Reading raw TDT tanks:** the `tdt` package is not in that env. Either `pip install tdt` into a scratch `--target` dir and put it on `sys.path`, or use the MATLAB reader vendored in `../GlucoseProjectFiberNE/extraction/tdt/`. Store names come back with a leading underscore (`blk.streams._465A`). One tank (~1.4 GB) reads in about a minute.
+- **Reading raw TDT tanks:** the `tdt` package is not in that env. Either `pip install --target <dir> tdt` (then delete the `numpy*` it pulls into `<dir>`, or it shadows the env's) and pass `--tdt-lib <dir>`, or use the MATLAB reader vendored in `../GlucoseProjectFiberNE/extraction/tdt/`. Store names come back with a leading underscore (`blk.streams._465A`). One tank (~1.4 GB) reads in 15–60 s.
 - **Git:** RHEL 9 nodes have no system git; `module load git/2.50.1`.
 - **Treaty CLI:** its own venv, `~/.local/venvs/treaty/bin/treaty`.
 
@@ -37,6 +37,12 @@ NREM NE oscillations (step 1; ~20 s; writes `results/ne_oscillations/` and `figu
 ```
 python ne_oscillations.py
 python -m pytest -q tests
+```
+
+Albumin from the raw tanks (step 2; ~5 min; writes `derived/albumin/` (gitignored), `results/albumin_extraction/`, `figures/albumin_extraction/`). Needs `tdt` (see Runtime Environment); rerun only if the extraction changes:
+
+```
+python extract_albumin.py --tdt-lib <dir with the tdt package>
 ```
 
 Which recording to use per mouse and run lives in `sessions.py`; change it there, not per script.
@@ -110,7 +116,8 @@ Add domain-specific gotchas here. These are the things that aren't obvious from 
 - **`reference/` is gitignored on purpose:** it holds Tina's unpublished figure, and the remote is public.
 - **`data/` is the only copy of the upload.** It was moved (not copied) here from `BrainFlowZZZ/Tina/FOR YUE/` on 2026-12-07. Read it in place and never modify, rename or clean it. The GitHub remote is public: push code, results, figures and docs only, never data.
 - **Not this project:** the rest of `BrainFlowZZZ/Tina/` (midazolam miniscope movies, vessel-diameter MATLAB code, `readme.txt` about pulsatility) is a 2023 project.
-- **Fiber mapping:** in a TDT session folder `..._MouseX_MouseY...`, MouseX is fiber A (`465A`/`405A`/`560B`) and MouseY fiber C (`465C`/`405C`/`560D`), even when the name order differs between runs. Verified in 2 sessions only; when extracting from tanks, confirm by correlating with the mouse's `*_scored.mat` `ne`.
+- **Fiber mapping:** in a TDT session folder `..._MouseX_MouseY...`, MouseX is fiber A (`465A`/`405A`/`560B`) and MouseY fiber C (`465C`/`405C`/`560D`). Confirmed in all 12 tanks we use (`extract_albumin.py` checks it every run). The scored `ne` starts at tank time 0, so tank-derived signals need no alignment search.
+- **Load data through `sessions.load_session` / `load_albumin`:** they apply `CUT_AFTER_S` (mouse 13 baseline has an optical step at 163.8 min). Albumin is poor in `POOR_ALB` (9 day 30, 13 both runs); report with and without.
 - **Use the `*_scored.mat` files first.** They already hold aligned `ne` (10.17 Hz ΔF/F), 1-s `sleep_scores` (0/1/2 = Wake/NREM/REM, −1 unscored) and EEG/EMG, the same format `../ne-sleep-state-analysis/ne_by_state.py` reads. `FullHypno` uses SleepScore codes 1/2/4 instead. Go to the raw tanks only for things they lack (405, the albumin channel, full rate).
 - **Scored `ne` is already smoothed** (Tina's 1000-sample moving average at 1017 Hz, then ×100 downsampling), so her peak settings apply to it directly. **Only one EEG channel exists:** every `.exp` has just `EMG`, `EEGFP`, `TTL` switched on, and scored `eeg` = `EEGFP`; `EEG2`/`EEG3` were never recorded.
 - **NE peaks in NREM often fall in microarousals** (MA = wake bout <= 14 s between NREM, `sessions.ma_mask`). Count NREM + MA as one unit for oscillation measures; NREM-only peak counts miss about a sixth of the peaks.

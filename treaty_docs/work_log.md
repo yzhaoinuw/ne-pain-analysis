@@ -10,6 +10,21 @@ Update this log at the end of any substantive work session unless the user expli
 
 ## 2026-12-09
 
+### Step 2: albumin extracted from the tanks (claude-opus-5-5, effort low)
+
+- `extract_albumin.py` added; traces go to `derived/albumin/` (gitignored: data), check table and QC figures are tracked. `tdt` installed into the session scratchpad with `pip --target` (its bundled numpy removed so the env's is used).
+- Found that the scored `ne` is Tina's pipeline on the whole tank from time 0, downsampled from sample 0: rebuilt at r = 0.99–1.00, offset 0. So no alignment search; albumin goes through the same smoothing and ×100 downsampling.
+- Albumin ΔF/F baseline = 2nd-order polynomial in time (the red signal drifts slowly over the night; no isosbestic for red). Tina's albumin method is unknown; ours matches the look of her overview screenshot (REM rises ~5 %).
+- Fiber check uses correlation after removing a 5-min running mean from both traces and skips the first 10 s. Reason: Tina's 405 fit window gives slow baseline differences (mouse 13 baseline r = 0.81 overall, 0.99 fast), and the −100 % start transient otherwise dominates (made the other fiber look like r ≈ 0.8). 22/22 confirmed.
+- Corrupted TDT block in `060325_Mouse13_Mouse11` (~1546.2–1547 s: NaN, zeros, ±1e37): the whole stretch is masked across all stores and interpolated. Some stores differ by a few samples in length; trimmed to the shortest.
+- Mouse 13 baseline has an optical step at 163.8 min in NE, albumin and 405 together: cut from 163 min via `sessions.CUT_AFTER_S`, applied by `load_session`/`load_albumin`. Step 1 was rerun with it; changes only in the 4th significant figure.
+- Poor albumin decided by the sign of the NREM albumin-405 correlation (negative in good recordings, as blood absorption predicts; positive in 9 day 30, 13 day 30, 13 baseline), which agrees with Tina's ratings for the two day-30 ones. Her "not good" for 23 baseline is not borne out; kept, asked.
+- Verification:
+  - `python -m pytest -q tests` (13 passed); `black -l 110 --check *.py tests`
+  - `python extract_albumin.py --tdt-lib <scratch>` (22/22 fiber check ok); `python ne_oscillations.py`
+  - `~/.local/venvs/treaty/bin/treaty validate .`
+  - `git status`: no data, `derived/` or `reference/` files staged
+
 ### Step 1: NREM NE oscillations, Tina's method vs. ours (claude-opus-5-5, effort low)
 
 - Added `sessions.py` (groups, chosen recording per mouse/run, MA rule) and `ne_oscillations.py` with tests; outputs in `results/` and `figures/ne_oscillations/`, tracked as in the sister repos.

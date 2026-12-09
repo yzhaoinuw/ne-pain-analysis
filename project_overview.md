@@ -12,6 +12,7 @@ The design and Tina's questions are in [Study Design](#study-design-tinas-answer
 
 - [`sessions.py`](sessions.py): groups, the chosen recording per mouse and run (from Tina's overview), loading a `*_scored.mat`, bouts and the microarousal rule (wake bout <= 14 s between NREM). Every analysis script imports it.
 - [`ne_oscillations.py`](ne_oscillations.py): step 1, NREM NE oscillation rate, amplitude and regularity (Q3, Q7). Reproduces Tina's method (bouts joined, MATLAB `findpeaks` order: prominence before distance) next to ours (continuous trace, peaks in NREM or MA). Writes `results/ne_oscillations/` (`per_recording.csv`, `stats.csv`, `stats_summary.txt`) and `figures/ne_oscillations/`.
+- [`extract_albumin.py`](extract_albumin.py): step 2, albumin (red) and 405 from the TDT tanks onto the scored `ne` time base: ΔF/F against a 2nd-order polynomial baseline, then Tina's NE smoothing and ×100 downsampling. Checks the fiber per recording, repairs corrupted blocks. Writes `derived/albumin/M<mouse>_run<run>.npz` (gitignored; read with `sessions.load_albumin`), `results/albumin_extraction/extraction_check.csv` and QC figures.
 
 ## Repo Structure Map
 
@@ -23,6 +24,7 @@ ne-pain-analysis/
 |- README.md
 |- sessions.py               # groups, chosen recording per mouse/run, loaders, MA rule
 |- ne_oscillations.py        # step 1: NREM NE oscillations
+|- extract_albumin.py        # step 2: albumin + 405 from the tanks -> derived/ (gitignored)
 |- results/, figures/        # outputs, tracked
 |- tests/
 |- data/                     # the recordings, gitignored (see User Data Expectations)
@@ -72,7 +74,7 @@ ne-pain-analysis/
   - `M<id>_<run>_FullHypno.mat`: `FullHypno`, 1-s hypnogram in SleepScore codes (1 Wake, 2 NREM/SWS, 4 REM/PS, 0 unscored).
   - `M<id>_<run>_scored.mat`: sleep-scoring app format. `sleep_scores` (1 s; 0 Wake, 1 NREM, 2 REM, −1 unscored; equals `FullHypno` remapped, checked in all 26), `ne` (ΔF/F %, `ne_frequency` ≈ 10.172 Hz, already aligned to the EEG), `eeg`, `emg` (`eeg_frequency` ≈ 512 Hz), `video_name`, `video_start_time`, `num_class = 3`. `ne_standardized` is all NaN (unused placeholder).
 
-**Fiber-to-mouse mapping:** in a session folder named `..._MouseX_MouseY...`, **MouseX is on fiber A and MouseY on fiber C**. Verified by correlating `ne` with the raw stores (r = 1.00 with the matching 465, ~0 s lag) in `050325_Mouse3_Mouse1` and `Mouse11_Mouse13_150525` (where the name order is reversed relative to the first run). Assumed, not checked, for the other sessions. The two single-mouse sessions (`050425_Mouse3.2`, `080325_Mouse1_2`) are unchecked.
+**Fiber-to-mouse mapping:** in a session folder named `..._MouseX_MouseY...`, **MouseX is on fiber A and MouseY on fiber C**. Confirmed for all 22 chosen recordings (12 tanks) on 2026-12-09: NE rebuilt from the named fiber matches the scored `ne` at r ≥ 0.99 after removing slow trends, the other fiber at |r| ≤ 0.15. The two single-mouse sessions (`050425_Mouse3.2`, `080325_Mouse1_2`) are not used and unchecked.
 
 **Sessions** (start time from `StoresListing.txt`):
 
@@ -95,7 +97,10 @@ ne-pain-analysis/
 
 **Caveats found so far:**
 
-- `ne` sits near 0 in every recording (mean −0.2 to +1.8 %), consistent with ΔF/F against a 405 fit over the whole recording, as in Mie's data used by `ne-sleep-state-analysis`. How it was made is not documented here; the raw tanks allow re-extraction.
+- `ne` sits near 0 in every recording (mean −0.2 to +1.8 %). It is Tina's pipeline run on the whole tank from time 0 (rebuilt at r = 0.99–1.00; slow baselines differ where her 405 fit window differs), with NaN padding at the end to the EEG length.
+- **Corrupted block** in `060325_Mouse13_Mouse11` at ~1546.2–1547 s (NaN, zeros, values up to ±1e37 in all stores). Tina's `ne` has no glitch there; `extract_albumin.py` masks and interpolates it.
+- **Mouse 13 baseline: optical step** at 163.8 min in NE, albumin and 405 together; cut from there on (`sessions.CUT_AFTER_S`).
+- **Albumin quality:** in good recordings NREM albumin and 405 are anticorrelated (r −0.15 to −0.73), as expected if blood absorbs the 405 light. In 9 day 30, 13 day 30 and 13 baseline the sign flips (+0.19 to +0.89): `sessions.POOR_ALB`. Tina rated 23 baseline albumin "not good", but it looks clean here (question to her).
 - The first-run repeats `Mouse1_2` and `Mouse3_2` are about 4× noisier than the rest (`ne` SD ~11.6 vs. 1–5 %).
 - First-run start times range from 08:45 to 14:39; all second-run sessions start ~08:50. Time of day may confound a run 1 vs. run 2 comparison.
 - `Second run/EEG_EMG/Mouse5_140525` and `Mouse9_140525` have 5 h of EEG, but `ne` is NaN after 182.5 min (the photometry ran ~3 h).

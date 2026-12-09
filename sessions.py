@@ -41,8 +41,24 @@ SESSIONS = {
 
 # Recordings Tina advises against when n allows; results are reported with and without them.
 NOISY_NE = {(9, 2)}
+# Albumin to report with and without. In good recordings NREM albumin and 405 are anticorrelated
+# (r -0.15 to -0.73: blood absorbs 405 light); in these three the sign flips (r +0.19 to +0.89), so the
+# red signal follows a shared optical/motion artefact: 9 day 30 (Tina: very noisy), 13 day 30 (Tina:
+# noisy), 13 baseline (r +0.89 even after the cut below). Tina also rated 23 baseline "not good", but its
+# albumin looks clean (r -0.47, clear REM rises): kept, question to Tina.
+POOR_ALB = {(9, 2), (13, 1), (13, 2)}
+# Optical artefact: NE, albumin and 405 all step at ~163.8 min (fiber or cable). Data from here on is NaN.
+CUT_AFTER_S = {(13, 1): 9780}
 
 WAKE, NREM, REM = 0, 1, 2
+
+
+def cut(x, fs, mouse, run):
+    """Set samples after CUT_AFTER_S[(mouse, run)] to NaN (copy)."""
+    if (mouse, run) in CUT_AFTER_S:
+        x = np.array(x, float)
+        x[int(CUT_AFTER_S[(mouse, run)] * fs) :] = np.nan
+    return x
 
 
 def scored_file(mouse, run, data=DATA):
@@ -57,6 +73,12 @@ def load_recording(path):
     """Return (ne, ne_fs, scores): NE (% dF/F, already ~1 s smoothed), its rate (Hz), 1-s scores."""
     m = sio.loadmat(path, squeeze_me=True, variable_names=["ne", "ne_frequency", "sleep_scores"])
     return np.asarray(m["ne"], float), float(m["ne_frequency"]), np.asarray(m["sleep_scores"], int)
+
+
+def load_session(mouse, run, data=DATA):
+    """(ne, ne_fs, scores) for the chosen recording, with CUT_AFTER_S applied. Use this in analyses."""
+    ne, fs, scores = load_recording(scored_file(mouse, run, data))
+    return cut(ne, fs, mouse, run), fs, scores
 
 
 def bouts(scores, code):
@@ -81,3 +103,46 @@ def ma_mask(scores, max_s=MA_MAX_S):
 def nrem_ma_mask(scores):
     """Per second: NREM including its microarousals (the lab's usual unit for NREM NE oscillations)."""
     return (np.asarray(scores) == NREM) | ma_mask(scores)
+
+
+# (mouse, run) -> (TDT session folder, fiber). Fiber from the folder name (first mouse = A, second = C);
+# extract_albumin.py checks it by correlating the tank 465 with the scored `ne`.
+TANKS = {
+    (1, 1): ("First run/Tina_2FP_NE_Alb-250305-101641/050325_Mouse3_Mouse1", "C"),
+    (3, 1): ("First run/Tina_2FP_NE_Alb-250305-101641/050325_Mouse3_Mouse1", "A"),
+    (5, 1): ("First run/Tina_2FP_NE_Alb-250305-101641/050325_Mouse9_Mouse5", "C"),
+    (9, 1): ("First run/Tina_2FP_NE_Alb-250305-101641/070325_Mouse9_2_Mouse23", "A"),
+    (11, 1): ("First run/Tina_2FP_NE_Alb-250305-101641/060325_Mouse13_Mouse11", "C"),
+    (13, 1): ("First run/Tina_2FP_NE_Alb-250305-101641/060325_Mouse13_Mouse11", "A"),
+    (15, 1): ("First run/Tina_2FP_NE_Alb-250305-101641/060325_Mouse17_Mouse15", "C"),
+    (17, 1): ("First run/Tina_2FP_NE_Alb-250305-101641/060325_Mouse17_Mouse15", "A"),
+    (19, 1): ("First run/Tina_2FP_NE_Alb-250305-101641/070325_Mouse21_Mouse19", "C"),
+    (21, 1): ("First run/Tina_2FP_NE_Alb-250305-101641/070325_Mouse21_Mouse19", "A"),
+    (23, 1): ("First run/Tina_2FP_NE_Alb-250305-101641/070325_Mouse9_2_Mouse23", "C"),
+    (1, 2): ("Second run/Tina_2FP_NE_Alb-250513-074622/Mouse3_Mouse1_130525", "C"),
+    (3, 2): ("Second run/Tina_2FP_NE_Alb-250513-074622/Mouse3_Mouse1_130525", "A"),
+    (5, 2): ("Second run/Tina_2FP_NE_Alb-250513-074622/Mouse9_Mouse5_140525", "C"),
+    (9, 2): ("Second run/Tina_2FP_NE_Alb-250513-074622/Mouse9_Mouse5_140525", "A"),
+    (11, 2): ("Second run/Tina_2FP_NE_Alb-250513-074622/Mouse23_Mouse11.2_180525", "C"),
+    (13, 2): ("Second run/Tina_2FP_NE_Alb-250513-074622/Mouse11_Mouse13_150525", "C"),
+    (15, 2): ("Second run/Tina_2FP_NE_Alb-250513-074622/Mouse15_Mouse17_160525", "A"),
+    (17, 2): ("Second run/Tina_2FP_NE_Alb-250513-074622/Mouse15_Mouse17_160525", "C"),
+    (19, 2): ("Second run/Tina_2FP_NE_Alb-250513-074622/Mouse19_Mouse21_170525", "A"),
+    (21, 2): ("Second run/Tina_2FP_NE_Alb-250513-074622/Mouse19_Mouse21_170525", "C"),
+    (23, 2): ("Second run/Tina_2FP_NE_Alb-250513-074622/Mouse23_Mouse11.2_180525", "A"),
+}
+RED_STORE = {"A": "560B", "C": "560D"}  # 560A / 560C are empty
+
+DERIVED = Path(__file__).resolve().parent / "derived"
+
+
+def albumin_file(mouse, run, derived=DERIVED):
+    return Path(derived) / "albumin" / f"M{mouse}_run{run}.npz"
+
+
+def load_albumin(mouse, run, derived=DERIVED):
+    """Return (albumin, iso405): % dF/F on the scored `ne` time base (same length, same rate), with
+    CUT_AFTER_S applied."""
+    z = np.load(albumin_file(mouse, run, derived))
+    fs = float(z["fs"])
+    return cut(z["albumin"], fs, mouse, run), cut(z["iso405"], fs, mouse, run)

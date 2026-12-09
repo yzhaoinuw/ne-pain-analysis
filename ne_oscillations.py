@@ -433,7 +433,7 @@ def main():
 
     rows, example = [], None
     for (mouse, run), (folder, note) in sorted(S.SESSIONS.items(), key=lambda kv: (kv[0][1], kv[0][0])):
-        ne, fs, scores = S.load_recording(S.scored_file(mouse, run, args.data))
+        ne, fs, scores = S.load_session(mouse, run, args.data)
         r = recording_measures(ne, fs, scores)
         rows.append(dict(mouse=mouse, run=run, group=S.GROUP[mouse], session=folder, note=note, **r))
         if (mouse, run) == (3, 1):
