@@ -37,7 +37,7 @@ import sessions as S
 
 MA_ORDER = 1000  # Tina's moving-average length, raw samples
 DS = 100  # downsampling factor raw -> scored `ne`
-START_BLANK_S = 10
+START_BLANK_S = S.START_BLANK_S
 MIN_R_OWN, MAX_R_OTHER = 0.95, 0.6
 INK, INK2 = "#1f1f1f", "#6b6b6b"
 REM_SHADE, WAKE_SHADE = "#f3d9ec", "#fbecc8"
@@ -73,6 +73,15 @@ def to_ne_base(x_raw, n):
 def corr(a, b):
     ok = np.isfinite(a) & np.isfinite(b)
     return float(np.corrcoef(a[ok], b[ok])[0, 1])
+
+
+def fast(x, fs, win_s=300):
+    """x minus its 5-min running mean (NaN kept): the oscillations without the slow drift."""
+    ok = np.isfinite(x)
+    y = np.interp(np.arange(len(x)), np.flatnonzero(ok), x[ok]) if not ok.all() else x
+    y = y - uniform_filter1d(y, int(win_s * fs), mode="nearest")
+    y[~ok] = np.nan
+    return y
 
 
 def corr_fast(a, b, fs, win_s=300):
@@ -155,6 +164,9 @@ def extract(mouse, run, tdt, data, derived, cache):
     state = np.where(sec < len(scores), scores[np.minimum(sec, len(scores) - 1)], -1)
     # summary stats on the analysed part only (CUT_AFTER_S applied); the saved traces are uncut
     ne_c, alb_c, iso_c = (S.cut(x, ne_fs, mouse, run) for x in (ne, alb, iso))
+    ne_c[:blank] = np.nan  # NE's start-up transient would bend its running mean for minutes
+    # correlations on the fast part only: a slow drift shared by two channels would otherwise dominate
+    ne_f, alb_f, iso_f = (fast(x, ne_fs) for x in (ne_c, alb_c, iso_c))
     ok = np.isfinite(alb_c)
     nrem = state == S.NREM
     row = dict(
@@ -163,9 +175,10 @@ def extract(mouse, run, tdt, data, derived, cache):
         fiber_ok=(r_own >= MIN_R_OWN) and (r_other <= MAX_R_OTHER), tank_s=len(st["465A"]) / fs,
         repaired_samples=n_bad,
         alb_sd_nrem=np.nanstd(alb_c[ok & nrem]),
+        alb_sd_nrem_fast=np.nanstd(alb_f[ok & nrem]),
         alb_mean_rem_minus_nrem=np.nanmean(alb_c[ok & (state == S.REM)]) - np.nanmean(alb_c[ok & nrem]),
-        r_ne_alb_nrem=corr(ne_c[nrem], alb_c[nrem]),
-        r_alb_iso_nrem=corr(alb_c[nrem], iso_c[nrem]),
+        r_ne_alb_nrem_fast=corr(ne_f[nrem], alb_f[nrem]),
+        r_alb_iso_nrem_fast=corr(alb_f[nrem], iso_f[nrem]),
         poor_albumin=(mouse, run) in S.POOR_ALB,
     )  # fmt: skip
     return row, (ne, alb, ne_fs, scores)
@@ -185,23 +198,17 @@ def fig_qc(traces, run, path):
         ax.plot(np.arange(sec) / 60, a1, color=INK, lw=0.6)
         if (mouse, run) in S.CUT_AFTER_S:
             ax.axvline(S.CUT_AFTER_S[(mouse, run)] / 60, color=INK2, lw=1, ls="--")
-            ax.text(S.CUT_AFTER_S[(mouse, run)] / 60, 0.95, " cut: artefact", transform=ax.get_xaxis_transform(),
+            ax.text(S.CUT_AFTER_S[(mouse, run)] / 60, 0.95, " cut: optical step", transform=ax.get_xaxis_transform(),
                     fontsize=7, color=INK2, va="top")  # fmt: skip
-        if (mouse, run) in S.POOR_ALB:
-            ax.text(
-                1.0,
-                0.95,
-                "poor albumin",
-                transform=ax.transAxes,
-                fontsize=7,
-                color=INK2,
-                ha="right",
-                va="top",
-            )
         lo, hi = np.nanpercentile(a1, [0.5, 99.5])
         ax.set_ylim(lo - 0.5, hi + 0.5)
         ax.set_ylabel(
-            f"M{mouse}\n{S.GROUP[mouse]}", fontsize=8, color=INK, rotation=0, ha="right", va="center"
+            f"M{mouse}\n{S.GROUP[mouse]}" + ("\n(poor)" if (mouse, run) in S.POOR_ALB else ""),
+            fontsize=8,
+            color=INK,
+            rotation=0,
+            ha="right",
+            va="center",
         )
         ax.spines[["top", "right"]].set_visible(False)
         ax.tick_params(labelsize=7, colors=INK2, labelcolor=INK)
@@ -210,7 +217,7 @@ def fig_qc(traces, run, path):
     axes[-1].set_xlabel("Time (min)", fontsize=9, color=INK)
     fig.suptitle(
         f"Albumin dF/F (%), run {run} ({'baseline' if run == 1 else 'day 30'}), 1-s means. "
-        "Pink = REM, yellow = wake >= 15 s",
+        "Pink = REM, yellow = wake >= 15 s, (poor) = poor albumin",
         fontsize=10, color=INK,
     )  # fmt: skip
     fig.tight_layout()
@@ -242,7 +249,7 @@ def main():
         traces[(mouse, run)] = tr
         print(f"mouse {mouse:>2} run {run} fiber {row['fiber']}: r own {row['r_own_fiber']:.4f} "
               f"other {row['r_other_fiber']:.3f} {'ok' if row['fiber_ok'] else 'CHECK'}; "
-              f"alb REM-NREM {row['alb_mean_rem_minus_nrem']:.2f} %, r(NE, alb) NREM {row['r_ne_alb_nrem']:.2f}")  # fmt: skip
+              f"alb REM-NREM {row['alb_mean_rem_minus_nrem']:.2f} %, r(NE, alb) NREM {row['r_ne_alb_nrem_fast']:.2f}")  # fmt: skip
     if args.only:
         return
     args.out.mkdir(parents=True, exist_ok=True)

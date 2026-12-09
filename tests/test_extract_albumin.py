@@ -60,3 +60,29 @@ def test_cut_sets_tail_to_nan():
     finally:
         del S.CUT_AFTER_S[(99, 9)]
     assert np.isfinite(y[:50]).all() and np.isnan(y[50:]).all() and np.isfinite(x).all()
+
+
+def test_fast_removes_drift_and_keeps_nan():
+    fs = 10.0
+    t = np.arange(0, 3600, 1 / fs)
+    x = 0.01 * t + np.sin(2 * np.pi * t / 40)  # slow ramp + 40 s oscillation
+    x[5000:5100] = np.nan
+    y = X.fast(x, fs)
+    assert np.isnan(y[5000:5100]).all() and np.isfinite(y[:5000]).all()
+    mid = slice(3000, -3000)  # away from the edges
+    assert abs(np.nanmean(y[mid])) < 0.05
+    assert (
+        np.corrcoef(y[mid][np.isfinite(y[mid])], np.sin(2 * np.pi * t[mid] / 40)[np.isfinite(y[mid])])[0, 1]
+        > 0.99
+    )
+
+
+def test_load_session_blanks_the_start(monkeypatch):
+    fs = 10.0
+    ne = np.r_[np.full(5, -100.0), np.zeros(995)]
+    monkeypatch.setattr(S, "load_recording", lambda path: (ne.copy(), fs, np.ones(100, int)))
+    out, _, _ = S.load_session(1, 1)
+    assert (
+        np.isnan(out[: int(S.START_BLANK_S * fs)]).all()
+        and np.isfinite(out[int(S.START_BLANK_S * fs) :]).all()
+    )

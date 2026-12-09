@@ -26,6 +26,7 @@ ne-pain-analysis/
 |- ne_oscillations.py        # step 1: NREM NE oscillations
 |- extract_albumin.py        # step 2: albumin + 405 from the tanks -> derived/ (gitignored)
 |- results/, figures/        # outputs, tracked
+|- reports/                  # dated write-ups for the user, PI and Tina
 |- tests/
 |- data/                     # the recordings, gitignored (see User Data Expectations)
 |- reference/                # Tina's material, gitignored: earlier figure, per-mouse overview (.docx), her MATLAB NE/spindle code
@@ -100,7 +101,7 @@ ne-pain-analysis/
 - `ne` sits near 0 in every recording (mean −0.2 to +1.8 %). It is Tina's pipeline run on the whole tank from time 0 (rebuilt at r = 0.99–1.00; slow baselines differ where her 405 fit window differs), with NaN padding at the end to the EEG length.
 - **Corrupted block** in `060325_Mouse13_Mouse11` at ~1546.2–1547 s (NaN, zeros, values up to ±1e37 in all stores). Tina's `ne` has no glitch there; `extract_albumin.py` masks and interpolates it.
 - **Mouse 13 baseline: optical step** at 163.8 min in NE, albumin and 405 together; cut from there on (`sessions.CUT_AFTER_S`).
-- **Albumin quality:** in good recordings NREM albumin and 405 are anticorrelated (r −0.15 to −0.73), as expected if blood absorbs the 405 light. In 9 day 30, 13 day 30 and 13 baseline the sign flips (+0.19 to +0.89): `sessions.POOR_ALB`. Tina rated 23 baseline albumin "not good", but it looks clean here (question to her).
+- **Albumin quality:** with slow drift removed, NREM albumin and 405 are anticorrelated in all 19 good recordings (r −0.26 to −0.61), as expected if blood absorbs the 405 light. In 9 day 30, 13 day 30 and 13 baseline the signature is absent or weak (+0.04, +0.02, −0.12): `sessions.POOR_ALB`. (Without removing the drift, 13 baseline looked reversed, +0.89, and some good recordings looked weak; don't use that version.) Tina rated 23 baseline albumin "not good", but it looks clean here (question to her).
 - The first-run repeats `Mouse1_2` and `Mouse3_2` are about 4× noisier than the rest (`ne` SD ~11.6 vs. 1–5 %).
 - First-run start times range from 08:45 to 14:39; all second-run sessions start ~08:50. Time of day may confound a run 1 vs. run 2 comparison.
 - `Second run/EEG_EMG/Mouse5_140525` and `Mouse9_140525` have 5 h of EEG, but `ne` is NaN after 182.5 min (the photometry ran ~3 h).

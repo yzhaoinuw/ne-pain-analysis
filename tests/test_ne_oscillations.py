@@ -46,7 +46,7 @@ def _synthetic(amplitude=2.0, period=40.0, nrem=63, wake=11, n_cycles=60):
 def test_continuous_rate_matches_true_frequency_and_joining_adds_peaks():
     ne, fs, scores = _synthetic()
     r = N.recording_measures(ne, fs, scores)
-    assert abs(r["rate_cont"] - 1 / 40) < 0.003
+    assert abs(r["rate_cont"] - 60 / 40) < 0.18
     assert r["rate_tina"] > r["rate_cont"] * 1.15  # joins create extra peaks
     assert r["join_share"] > 0.2
     assert abs(r["amp_spread"] - 2 * 2.0 * np.sin(0.4 * np.pi)) < 0.3  # P90-P10 of a sine
@@ -56,8 +56,8 @@ def test_fixed_threshold_rate_depends_on_amplitude():
     ne, fs, scores = _synthetic()
     big = N.recording_measures(ne, fs, scores)
     small = N.recording_measures(ne * 0.3, fs, scores)  # 0.6 % swings: below the 1.5 % prominence
-    assert big["rate_cont"] > 0.02 and small["rate_cont"] == 0
-    assert big["rate_prom_0.5"] > 0.02 and small["rate_prom_0.5"] > 0.02
+    assert big["rate_cont"] > 1.2 and small["rate_cont"] == 0
+    assert big["rate_prom_0.5"] > 1.2 and small["rate_prom_0.5"] > 1.2
 
 
 def test_nan_tail_is_ignored():
@@ -65,7 +65,7 @@ def test_nan_tail_is_ignored():
     cut = ne.copy()
     cut[len(cut) // 2 :] = np.nan
     r = N.recording_measures(cut, fs, scores)
-    assert abs(r["rate_cont"] - 1 / 40) < 0.004
+    assert abs(r["rate_cont"] - 60 / 40) < 0.24
     assert r["nrem_s"] < S.nrem_ma_mask(scores).sum() * 0.55
 
 

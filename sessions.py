@@ -41,11 +41,12 @@ SESSIONS = {
 
 # Recordings Tina advises against when n allows; results are reported with and without them.
 NOISY_NE = {(9, 2)}
-# Albumin to report with and without. In good recordings NREM albumin and 405 are anticorrelated
-# (r -0.15 to -0.73: blood absorbs 405 light); in these three the sign flips (r +0.19 to +0.89), so the
-# red signal follows a shared optical/motion artefact: 9 day 30 (Tina: very noisy), 13 day 30 (Tina:
-# noisy), 13 baseline (r +0.89 even after the cut below). Tina also rated 23 baseline "not good", but its
-# albumin looks clean (r -0.47, clear REM rises): kept, question to Tina.
+# Albumin to report with and without. Blood absorbs 405 light, so in good recordings the fast part of
+# NREM albumin (5-min running mean removed) and 405 are clearly anticorrelated (r -0.26 to -0.61 in all
+# 19 others). In these three that signature is absent or weak (r +0.04, +0.02, -0.12), so the red signal
+# is mostly not blood volume: 9 day 30 (Tina: very noisy), 13 day 30 (Tina: noisy), 13 baseline (also
+# drifts with 405 before its optical step). Tina also rated 23 baseline "not good", but its albumin looks
+# clean (r -0.53, clear REM rises): kept, question to Tina.
 POOR_ALB = {(9, 2), (13, 1), (13, 2)}
 # Optical artefact: NE, albumin and 405 all step at ~163.8 min (fiber or cable). Data from here on is NaN.
 CUT_AFTER_S = {(13, 1): 9780}
@@ -75,10 +76,18 @@ def load_recording(path):
     return np.asarray(m["ne"], float), float(m["ne_frequency"]), np.asarray(m["sleep_scores"], int)
 
 
+# Every recording starts with a photometry start-up transient (NE at about -100 % for ~0.5 s; albumin
+# longer): the first START_BLANK_S seconds are set to NaN. Several recordings are scored NREM from the start.
+START_BLANK_S = 10
+
+
 def load_session(mouse, run, data=DATA):
-    """(ne, ne_fs, scores) for the chosen recording, with CUT_AFTER_S applied. Use this in analyses."""
+    """(ne, ne_fs, scores) for the chosen recording, first START_BLANK_S s blanked and CUT_AFTER_S
+    applied. Use this in analyses."""
     ne, fs, scores = load_recording(scored_file(mouse, run, data))
-    return cut(ne, fs, mouse, run), fs, scores
+    ne = cut(ne, fs, mouse, run)
+    ne[: int(np.ceil(START_BLANK_S * fs))] = np.nan
+    return ne, fs, scores
 
 
 def bouts(scores, code):

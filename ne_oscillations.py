@@ -7,7 +7,7 @@ Two families of measures, one value per mouse per run:
 
 * Tina's method, reproduced: all NREM bouts joined end to end, MATLAB findpeaks with MinPeakDistance
   10 s and MinPeakProminence 1.5 % dF/F (prominence filter applied before the distance rule, as MATLAB
-  does); rate = peaks per second of NREM; amplitude = mean over bouts of the 90th - 10th percentile.
+  does); rate = peaks per minute of NREM; amplitude = mean over bouts of the 90th - 10th percentile.
 * Ours: peaks found on the continuous recording, so each peak's prominence is measured against the real
   signal around it, never against a glued-on bout. A peak counts if its apex falls in NREM or in a
   microarousal (MA: wake bout <= 14 s with NREM on both sides): NE peaks in NREM often come with an MA,
@@ -53,8 +53,8 @@ COLORS = {"Sham": "#257de0", "SNI": "#f47230"}  # validated: CVD dE 26.6, normal
 INK, INK2, GRID = "#1f1f1f", "#6b6b6b", "#e6e6e6"
 MA_SHADE = "#fde1d1"
 MEASURES = {
-    "rate_tina": "NE peak rate, Tina's method\n(peaks/s NREM)",
-    "rate_cont": "NE peak rate, continuous\n(peaks/s NREM + MA)",
+    "rate_tina": "NE peak rate, Tina's method\n(peaks/min NREM)",
+    "rate_cont": "NE peak rate, continuous\n(peaks/min NREM + MA)",
     "amp_tina": "Amplitude, Tina's method\n(P90-P10 per bout, % dF/F)",
     "amp_spread": "Amplitude, bouts >= 60 s\n(P90-P10, % dF/F)",
     "amp_peak": "Peak prominence, median\n(% dF/F)",
@@ -135,7 +135,7 @@ def tina_measures(ne, fs, scores):
     else:
         join_share = np.nan
     return dict(
-        rate_tina=len(pk) / (len(trace) / fs),
+        rate_tina=60 * len(pk) / (len(trace) / fs),
         amp_tina=float(np.mean([p90_10(x) for x in pieces])),
         n_bouts=len(bt),
         n_peaks_tina=len(pk),
@@ -201,13 +201,13 @@ def recording_measures(ne, fs, scores):
     out["nrem_s"] = nrem_s
     out["mean_bout_s"] = nrem_s / out["n_bouts"] if out["n_bouts"] else np.nan
     pk, prom, _, all_sec = nrem_peaks(ne, fs, scores, MIN_PROM)
-    out["rate_cont"] = len(pk) / nrem_s
+    out["rate_cont"] = 60 * len(pk) / nrem_s
     out["amp_spread"] = amp_spread(ne, fs, scores)
     out["amp_peak"] = float(np.median(prom)) if len(prom) else np.nan
     out["cv_ipi"] = cv_ipi(pk, fs, scores)
     out["surge_frac"], out["n_nrem_wake"] = surge_frac(all_sec, ne, fs, scores)
     for p in SENS_PROMS:
-        out[f"rate_prom_{p}"] = len(nrem_peaks(ne, fs, scores, p)[0]) / nrem_s
+        out[f"rate_prom_{p}"] = 60 * len(nrem_peaks(ne, fs, scores, p)[0]) / nrem_s
     return out
 
 
@@ -308,8 +308,8 @@ def fig_join_effect(df, path):
     ax.text(lim[1] * 0.97, lim[1] * 0.93, "equal", color=INK2, fontsize=8, ha="right", rotation=38)
     ax.set_xlim(lim)
     ax.set_ylim(lim)
-    ax.set_xlabel("Tina's method: NREM bouts joined (peaks/s)", fontsize=9, color=INK)
-    ax.set_ylabel("Continuous trace, same settings (peaks/s)", fontsize=9, color=INK)
+    ax.set_xlabel("Tina's method: NREM bouts joined (peaks/min)", fontsize=9, color=INK)
+    ax.set_ylabel("Continuous trace, same settings (peaks/min)", fontsize=9, color=INK)
     ax.set_title(
         f"Joining bouts adds peaks: the continuous count (NREM + MA)\n"
         f"is a median {np.median(df.rate_cont / df.rate_tina):.0%} of Tina's (one dot per recording)",
@@ -340,7 +340,7 @@ def fig_sensitivity(df, path, drop=()):
     ax.text(MIN_PROM, ax.get_ylim()[1], " Tina's 1.5 %", color=INK2, fontsize=8, va="top")
     ax.set_xlim(SENS_PROMS[0] - 0.1, SENS_PROMS[-1] + 0.5)
     ax.set_xlabel("Peak prominence threshold (% dF/F)", fontsize=9, color=INK)
-    ax.set_ylabel("Change in NREM peak rate, day 30 - base\n(peaks/s, mean +- SEM)", fontsize=9, color=INK)
+    ax.set_ylabel("Change in NREM peak rate, day 30 - base\n(peaks/min, mean +- SEM)", fontsize=9, color=INK)
     ax.set_title("Does the rate change depend on the threshold?\n(continuous trace)", fontsize=9, color=INK)
     for ext in ("png", "pdf"):
         fig.savefig(path.with_suffix(f".{ext}"), dpi=200)
@@ -438,7 +438,7 @@ def main():
         rows.append(dict(mouse=mouse, run=run, group=S.GROUP[mouse], session=folder, note=note, **r))
         if (mouse, run) == (3, 1):
             example = (ne, fs, scores)
-        print(f"mouse {mouse:>2} run {run}: rate_tina {r['rate_tina']:.4f} rate_cont {r['rate_cont']:.4f} "
+        print(f"mouse {mouse:>2} run {run}: rate_tina {r['rate_tina']:.3f} rate_cont {r['rate_cont']:.3f} "
               f"amp_tina {r['amp_tina']:.2f}")  # fmt: skip
     df = pd.DataFrame(rows)
     df.to_csv(args.out / "per_recording.csv", index=False, float_format="%.5g")
@@ -476,6 +476,20 @@ def main():
             f"{g} r{r}: {mean[(g, r)]:.4g} ({sd[(g, r)]:.2g})" for g in ("Sham", "SNI") for r in (1, 2)
         )
         lines.append(f"  {meas:<12}{cells}")
+    lines.append("")
+    lines.append("Each run on its own, SNI vs. sham (all mice; not the test of the injury, see the caveat):")
+    lines.append(f"{'measure':<12}{'run':>4}{'SNI':>8}{'Sham':>8}{'Welch p':>9}{'MWU p':>8}")
+    for meas in MEASURES:
+        for run in (1, 2):
+            d = df[df.run == run]
+            a, b = d.loc[d.group == "SNI", meas], d.loc[d.group == "Sham", meas]
+            t = stats.ttest_ind(a, b, equal_var=False).pvalue
+            u = stats.mannwhitneyu(a, b, alternative="two-sided", method="exact").pvalue
+            lines.append(f"{meas:<12}{run:>4}{a.mean():>8.3g}{b.mean():>8.3g}{t:>9.3f}{u:>8.3f}")
+    lines.append(
+        "Caveat: SNI and sham mice already differ before surgery (run 1), so a day-30 difference alone can be"
+        " a pre-existing one; the change above is the test of the injury."
+    )
     lines.append("")
     lines.append(
         f"Joining effect: median {df.join_share.median():.0%} of Tina-method peaks within {JOIN_NEAR_S:g} s of a "

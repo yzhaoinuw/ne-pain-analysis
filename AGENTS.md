@@ -39,6 +39,8 @@ python ne_oscillations.py
 python -m pytest -q tests
 ```
 
+Write-ups go in `reports/YYYY-MM-DD_<topic>.md` (same layout as `../ne-sleep-state-analysis/reports/`): plain terms, figures linked from `figures/`, every number traceable to `results/`. Peak rates are per minute of NREM.
+
 Albumin from the raw tanks (step 2; ~5 min; writes `derived/albumin/` (gitignored), `results/albumin_extraction/`, `figures/albumin_extraction/`). Needs `tdt` (see Runtime Environment); rerun only if the extraction changes:
 
 ```
@@ -114,10 +116,10 @@ Add domain-specific gotchas here. These are the things that aren't obvious from 
 
 - **Purpose:** the PI (Maiken) wants more out of Tina's data on how sleep and pain alter NE oscillations. Tina has already analysed it; ours should add to, not repeat, hers. Design (Tina, 2026-12-09): SNI mice 1, 3, 5, 9, 11 and sham mice 13–23 (odd), each at baseline (run 1) and 30 days after surgery (run 2); a sleep deprivation run 3 comes later. Her nine questions, the session to use per mouse, the MA definition (wake bout < 15 s) and her methods are in [`project_overview.md`](project_overview.md#study-design-tinas-answers-2026-12-09). Her main interest is NE-albumin (vascular) coupling. Write anything meant for the PI or Tina in plain terms.
 - **`reference/` is gitignored on purpose:** it holds Tina's unpublished figure, and the remote is public.
-- **`data/` is the only copy of the upload.** It was moved (not copied) here from `BrainFlowZZZ/Tina/FOR YUE/` on 2026-12-07. Read it in place and never modify, rename or clean it. The GitHub remote is public: push code, results, figures and docs only, never data.
+- **`data/` is the only copy of the upload.** It was moved (not copied) here from `BrainFlowZZZ/Tina/FOR YUE/` on 2026-12-07. Read it in place and never modify, rename or clean it. The GitHub remote is public: push code, results, figures, reports and docs only, never data.
 - **Not this project:** the rest of `BrainFlowZZZ/Tina/` (midazolam miniscope movies, vessel-diameter MATLAB code, `readme.txt` about pulsatility) is a 2023 project.
 - **Fiber mapping:** in a TDT session folder `..._MouseX_MouseY...`, MouseX is fiber A (`465A`/`405A`/`560B`) and MouseY fiber C (`465C`/`405C`/`560D`). Confirmed in all 12 tanks we use (`extract_albumin.py` checks it every run). The scored `ne` starts at tank time 0, so tank-derived signals need no alignment search.
-- **Load data through `sessions.load_session` / `load_albumin`:** they apply `CUT_AFTER_S` (mouse 13 baseline has an optical step at 163.8 min). Albumin is poor in `POOR_ALB` (9 day 30, 13 both runs); report with and without.
+- **Load data through `sessions.load_session` / `load_albumin`:** they blank the first 10 s (photometry start-up transient at about −100 %, inside NREM in several recordings) and apply `CUT_AFTER_S` (mouse 13 baseline has an optical step at 163.8 min). Correlate signals with slow drift removed (`extract_albumin.fast`): a shared drift otherwise dominates. Albumin is poor in `POOR_ALB` (9 day 30, 13 both runs); report with and without.
 - **Use the `*_scored.mat` files first.** They already hold aligned `ne` (10.17 Hz ΔF/F), 1-s `sleep_scores` (0/1/2 = Wake/NREM/REM, −1 unscored) and EEG/EMG, the same format `../ne-sleep-state-analysis/ne_by_state.py` reads. `FullHypno` uses SleepScore codes 1/2/4 instead. Go to the raw tanks only for things they lack (405, the albumin channel, full rate).
 - **Scored `ne` is already smoothed** (Tina's 1000-sample moving average at 1017 Hz, then ×100 downsampling), so her peak settings apply to it directly. **Only one EEG channel exists:** every `.exp` has just `EMG`, `EEGFP`, `TTL` switched on, and scored `eeg` = `EEGFP`; `EEG2`/`EEG3` were never recorded.
 - **NE peaks in NREM often fall in microarousals** (MA = wake bout <= 14 s between NREM, `sessions.ma_mask`). Count NREM + MA as one unit for oscillation measures; NREM-only peak counts miss about a sixth of the peaks.

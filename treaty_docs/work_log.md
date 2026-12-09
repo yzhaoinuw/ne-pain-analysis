@@ -10,6 +10,20 @@ Update this log at the end of any substantive work session unless the user expli
 
 ## 2026-12-09
 
+### Report on steps 1–2 (claude-opus-5-5, effort low)
+
+- Wrote `reports/2026-12-09_nrem_ne_oscillations_and_albumin.md`, modelled on the sister repo's report, at the user's request. The user reads it before steps 3–4 start.
+- **Correction while checking numbers for it:** the albumin–405 correlation used for quality was dominated by slow drift (mouse 13 baseline +0.89; some good recordings near 0). With a 5-min running mean removed, all 19 good recordings are −0.26 to −0.61 and the three in `POOR_ALB` are +0.04, +0.02, −0.12. Same three flagged, but 13 baseline is "weak", not "reversed". `extraction_check.csv` now reports the drift-free correlations (`*_fast`).
+- **Correction to what the user was told:** without the poor albumin recordings the albumin change is 4 SNI vs. 5 sham (mouse 9 loses its day 30), not 5 vs. 5.
+- Added each run's SNI vs. sham test to step 1's summary: day 30 alone shows a higher SNI peak rate (continuous p = 0.03), but SNI was ~18 % higher at baseline, so it isn't the injury. Kept as context for Tina's earlier-cohort result, not as a finding.
+- Peak rates now per minute of NREM (were per second) for readability; p-values unchanged.
+- **NE start-up transient:** every scored `ne` starts at about −100 % for ~0.5 s, and several recordings are scored NREM from the first second. It added one spurious peak in 5 recordings and bent NE's 5-min running mean (NE–albumin r looked −0.09 to −0.50, one positive). `load_session` now blanks the first 10 s (`sessions.START_BLANK_S`, as for albumin). Step 1 moved in the 3rd–4th digit only; conclusions unchanged.
+- Verification:
+  - `python -m pytest -q tests` (14 passed); `black -l 110 --check *.py tests`
+  - `python extract_albumin.py --tdt-lib <scratch>` (22/22 fiber check ok); `python ne_oscillations.py`
+  - `~/.local/venvs/treaty/bin/treaty validate .`
+  - `git status`: no data, `derived/` or `reference/` files staged
+
 ### Step 2: albumin extracted from the tanks (claude-opus-5-5, effort low)
 
 - `extract_albumin.py` added; traces go to `derived/albumin/` (gitignored: data), check table and QC figures are tracked. `tdt` installed into the session scratchpad with `pip --target` (its bundled numpy removed so the env's is used).
