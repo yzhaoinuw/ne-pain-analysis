@@ -6,39 +6,37 @@ Use this checklist alongside `work_log.md`.
 
 Active threads — read these first to know what work is in flight:
 
-- [Analysis plan for Tina's questions](#analysis-plan-for-tinas-questions-claude-opus-5-5-effort-low): the design is answered (baseline vs. 30 days after SNI, albumin wanted). Next: steps 1–2 below, which don't depend on her per-mouse overview.
-- [Follow-ups for Tina](#follow-ups-for-tina-claude-opus-5-5-effort-low): her per-mouse overview didn't open; the user is asking for it again. It probably answers the sham and repeat-session questions.
+- [Analysis plan for Tina's questions](#analysis-plan-for-tinas-questions-claude-opus-5-5-effort-low): design, groups, usable sessions and her methods are all in (2026-12-09). Next: step 1 (NREM NE oscillations, her settings) and step 2 (albumin from the tanks).
+- [Follow-ups for Tina](#follow-ups-for-tina-claude-opus-5-5-effort-low): the EEG channel answer goes back to her; nothing blocks the analysis.
 
 When an agent (or human) creates or significantly updates a thread/plan here, include model + version, effort/thinking mode, and token budget (if known) in parentheses after the thread name or at the end of the status line, using the same compact convention as `work_log.md`.
 
 ## Analysis plan for Tina's questions (claude-opus-5-5, effort low)
 
-Status: planned, not started (2026-12-09). The Q-numbers are Tina's questions in [`project_overview.md`](../project_overview.md#study-design-tinas-answers-2026-12-09). Everything is per mouse, run 1 vs. run 2, one value per mouse per run. Steps 1–2 can start now; group comparisons wait for the overview.
+Status: ready to start (updated 2026-12-09). The Q-numbers are Tina's questions in [`project_overview.md`](../project_overview.md#study-design-tinas-answers-2026-12-09); sessions per mouse and her methods are in its [second-reply section](../project_overview.md#groups-usable-recordings-and-tinas-methods-2026-12-09). Design: SNI (1, 3, 5, 9, 11) vs. sham (13–23 odd), run 1 vs. run 2; the pain effect is the run 2 − run 1 change in SNI against sham. One value per mouse per run. Mouse 9 run 2 is noisy: report with and without it.
 
-- [ ] 1. **NREM NE oscillations (Q3, Q7 for NE)** from the `*_scored.mat` `ne`, no tanks needed. Peak/trough detection as in her figure 1f: amplitude = peak to trough, frequency = periods per second of NREM. Cross-check with the infraslow spectrum (`../GlucoseProjectFiberNE/spectra/`). Regularity: CV of period and amplitude, spectral peak width. Match her peak-detection settings once known (open question 4).
-- [ ] 2. **Albumin extraction from the tanks** (`560B`/`560D`, plus `405`): ΔF/F, downsample to the `ne` rate, align to `ne` by correlating the tank `465` with `ne`. This also confirms the fiber A/C mapping in all 14 sessions (checked in 2 so far), including the two single-mouse sessions.
+- [ ] 1. **NREM NE oscillations (Q3, Q7 for NE)** from the scored `ne` (already her smoothed trace). First reproduce her numbers exactly (bouts joined, `findpeaks` distance 10 s, prominence 1.5; amplitude = per-bout 90th − 10th percentile). Then our version: detect peaks within each bout (no false peaks at the joins), a minimum bout length, and a prominence relative to the mouse's own signal. **Her fixed prominence of 1.5 % ties the peak rate to signal size:** a smaller run 2 signal (sensor or fiber change) gives fewer peaks above 1.5 %, so frequency and amplitude are not independent measures; the infraslow spectral peak (`../GlucoseProjectFiberNE/spectra/`) gives a frequency that doesn't depend on amplitude. Regularity: CV of peak-to-peak intervals, spectral peak width.
+- [ ] 2. **Albumin extraction from the tanks** (`560B`/`560D`, plus `405`): ΔF/F processed like her NE (same moving average, ×100 downsample), aligned to `ne` by correlating the tank `465` with `ne`. Also confirms the fiber A/C mapping in all 14 sessions.
 - [ ] 3. **Albumin oscillations (Q1, Q7)**: same measures as step 1 on albumin.
 - [ ] 4. **NE-albumin coupling in NREM (Q2, Q4, Q5)**: cross-correlation, peak r and lag (Q2, Q4); per NE cycle, albumin response size against NE amplitude, slope per mouse (Q5).
-- [ ] 5. **Transitions (Q6)**: NE and albumin aligned to the NE trough before NREM→REM / MA / Wake, as in her figure 1g–i, adding albumin. MA = short wake bout inside NREM (cutoff from Tina; ≤ 15 s gives 70–170 per recording). NREM→REM is only 3–19 per recording.
+- [ ] 5. **Transitions (Q6)**: NREM→REM (REM ≥ 90 s), NREM→MA (wake < 15 s) and NREM→Wake, ±60 s, NE and albumin. She picked time points by hand; we find them automatically from the scoring and align to the NE rise/fall onset, so every transition counts. NREM→REM is only 3–19 per recording.
 - [ ] 6. **NE peaks → arousal (Q8)**: fraction of NREM NE peaks followed by MA or wake within a fixed window, against a shuffled-timing baseline.
-- [ ] 7. **Spindles (Q9)**: detect spindles in the EEG (sigma band), then spindle rate by NE oscillation phase.
-- [ ] Run 3 (sleep deprivation): later, when Tina sends details.
+- [ ] 7. **Spindles (Q9)**: her detector (8–15 Hz, squared, 0.25 s smoothing, 0.8 × SD, 0.5–10 s) on `EEGFP` (the only EEG), but with the threshold from NREM only and events kept only in NREM; then spindle rate by NE oscillation phase. Check first-run M1's EEG before using it.
+- [ ] Run 3 (sleep deprivation): later. Her overview already rates the sessions, but the data isn't uploaded.
 
 Ideas of our own to offer Tina:
 
 - **Blood volume can fake NE signal.** Albumin marks blood volume; blood absorbs 465 nm light, so a vessel dilation can dip the GRAB-NE signal by itself. An NE-albumin correlation could partly be this optical effect. Check how much of `ne` the albumin (and 405) signal explains before reading coupling as biology.
-- Without shams, run 1 vs. run 2 can't separate pain from time since implant; say so in any result if the cohort has no shams.
-- Time of day: run 1 starts 08:45–14:39, run 2 all ~08:50.
+- **Peak rate with an absolute threshold mixes amplitude into frequency** (step 1); offer an amplitude-free frequency measure.
+- Time of day: run 1 starts 08:45–14:39, run 2 all ~08:50; with shams, this hits both groups alike.
 
 ## Follow-ups for Tina (claude-opus-5-5, effort low)
 
-- [ ] The per-mouse overview, in a format that opens (user is asking).
-- [ ] Sham group in this cohort, or all SNI? Which mice?
-- [ ] Which recordings are usable; which repeat session for mice 1, 3, 9, 11.
-- [ ] Her microarousal definition (maximum wake-bout length).
-- [ ] How her NE amplitude and frequency were computed (peak detection settings).
-- [ ] Electrode positions of the three EEG channels (`EEGFP`, `EEG2`, `EEG3`), which one is in the scored files, and which to use for spindles.
+- [ ] Tell her the EEG answer: only `EMG`, `EEGFP`, `TTL` were recorded in these files, so `Data(2,:)` is `EEGFP`, not `EEG2`, and it's the channel in the scored files (user to send).
+- [ ] Optional, only if we re-extract NE: the 405 fit window she used.
 
 ## Done: design answers (2026-12-09)
 
-Tina's answers to the 2026-12-07 questions are written into `project_overview.md` (Study Design) and `AGENTS.md` (Purpose). The two still open (sham group, repeat sessions) are in the follow-ups above.
+Second reply (same day): groups, per-mouse overview, MA definition and her NE/spindle code, written into `project_overview.md`. That closes the sham-group and repeat-session questions from her first reply.
+
+First reply: Tina's answers to the 2026-12-07 questions are written into `project_overview.md` (Study Design) and `AGENTS.md` (Purpose).

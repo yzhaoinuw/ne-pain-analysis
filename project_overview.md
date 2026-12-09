@@ -21,7 +21,7 @@ ne-pain-analysis/
 |- project_overview.md
 |- README.md
 |- data/                     # the recordings, gitignored (see User Data Expectations)
-|- reference/                # material from the experimenters (Tina's earlier figure), gitignored
+|- reference/                # Tina's material, gitignored: earlier figure, per-mouse overview (.docx), her MATLAB NE/spindle code
 |- treaty_docs/
 |  |- treaty_conventions.md
 |  |- next_steps.md
@@ -105,11 +105,11 @@ None yet.
 
 ## Study Design (Tina's answers, 2026-12-09)
 
-From Tina's reply to the 2026-12-07 email. Her attached per-mouse overview ("what can be used in each mouse") could not be opened; the user is asking her for it again.
+From Tina's reply to the 2026-12-07 email; groups, usable recordings and her methods are in [her second reply](#groups-usable-recordings-and-tinas-methods-2026-12-09) below.
 
 - **This is a new cohort**, not the data behind her earlier SNI finding. Same paradigm, plus the albumin channel and, later, a sleep deprivation run.
 - **Pain model: spared nerve injury (SNI).** First run = baseline; second run = 30 days after the SNI surgery. A third run (sleep deprivation) will come after runs 1 and 2 are compared; details to follow.
-- **Sleep was rescored by Tina** with our sleep-scoring app, which fixed many errors in the older scoring. The `*_scored.mat` files are that rescoring.
+- **Sleep was rescored** (by Klaudia, per the overview) with our sleep-scoring app, which fixed many errors in the older scoring. The `*_scored.mat` files are that rescoring.
 - **Albumin: yes.** Her main question is whether altered NE dynamics in chronic pain go with altered vascular dynamics or disrupted NE-vascular coupling, which might explain the impaired glymphatic function seen in these mice.
 - **Her earlier cohort** (figure kept locally, not in git: `reference/tina_prior_cohort_sni_vs_sham_ne_sleep_fig.png`): GRAB-NE2m in mPFC, SHAM vs. SNI groups, recorded at days 5, 15 and 30. At day 30, SNI mice had larger NE swings around NREM→REM, NREM→MA and NREM→Wake transitions (traces aligned to the NE trough), and NREM NE oscillations of higher frequency (~0.046 vs. 0.016 periods/s) and amplitude (~4.5 vs. 1.6 % ΔF/F), with peak-to-trough amplitude and peak-to-peak period. Sleep amounts and EEG spectra did not differ.
 
@@ -129,14 +129,39 @@ She also asked for our own ideas for further analyses.
 
 **Found in the data (2026-12-09):** the scoring has only Wake/NREM/REM, so microarousals (MA) have to be defined as short wake bouts inside NREM. Each recording has 70–170 wake bouts of ≤ 15 s between NREM bouts, but only 3–19 NREM→REM transitions (3 in mouse 5, first run), so per-mouse REM-transition averages will be noisy.
 
+### Groups, usable recordings and Tina's methods (2026-12-09)
+
+From her second reply, her per-mouse overview (`reference/tina_recording_overview_per_mouse.docx`; only page 1, the quality table, matters; the rest is trace screenshots per mouse) and her MATLAB code (`reference/tina_NE_and_spindle_analysis.m`).
+
+- **Groups:** SNI = mice 1, 3, 5, 9, 11; sham = 13, 15, 17, 19, 21, 23. So the design is group × run (5 vs. 6 mice), and the pain effect is the run 2 − run 1 change in SNI compared with sham.
+- **Which session per mouse** (her ratings; we pick one session per mouse per run):
+
+  | Mouse | Group | Run 1 | Run 2 |
+  |---|---|---|---|
+  | 1 | SNI | `Mouse1` (EEG "strange spectrogram", careful); `Mouse1_2` has no NE/albumin | `Mouse1_130525` (EEG okay) |
+  | 3 | SNI | `Mouse3`; `Mouse3_2` has no NE/albumin | `Mouse3_130525` (EEG okay) |
+  | 5 | SNI | `Mouse5` (EEG "not great, usable") | `Mouse5_140525` (photometry stops ~10947 s) |
+  | 9 | SNI | `Mouse9_2`; `Mouse9` has no usable EEG | `Mouse9_140525`: NE and albumin very noisy ("better not use if n is enough"), stops ~10947 s |
+  | 11 | SNI | `Mouse11` (albumin a little noisy) | `Mouse11.2_180525` all good (use the 2025-05-18 `.exp`); `Mouse11_150525` has noisy albumin |
+  | 13 | sham | good | NE "okay", albumin noisy |
+  | 15, 17, 21 | sham | good | good |
+  | 19 | sham | good | NE "looks a bit different" |
+  | 23 | sham | albumin not good; EEG okay | good |
+
+  The overview also covers sleep deprivation sessions (baseline, R1, R2 for mice 1, 1_2, 5, 9, 11, 19, 21, 23; no photometry in the 21 and 23 baselines). That data is not in `data/` yet.
+- **Microarousal (MA):** a wake bout shorter than 15 s; the app's MA class was not used. With 1-s scoring that means ≤ 14 s.
+- **Her NE processing:** ΔF/F against a 405 fit over a chosen window (`mouse{7}:mouse{8}`, not given), smoothed with a 1000-sample moving average (`filtfilt`, ~1 s at 1017 Hz), detrended, and downsampled ×100. **The scored `ne` is that trace:** its spectrum has deep nulls at exactly 1.017 and 2.035 Hz, the moving-average signature, and its rate is 1017.25/100. Its small leftover slope suggests it was detrended over the whole tank before being cut to the EEG.
+- **Her NREM oscillation measures (Q3):** all NREM bouts joined end to end, then MATLAB `findpeaks` with `MinPeakDistance` 10 s and `MinPeakProminence` 1.5 (% ΔF/F). Rate = peaks per second of NREM. Amplitude = 90th − 10th percentile per NREM bout, averaged over bouts. No minimum bout length. Joining bouts can create false peaks at the joins (her code says so).
+- **Her transition traces (Q6):** the time points were picked by hand from the NE trace (start of the NE rise or fall); ±60 s around each. REM episodes had to last ≥ 90 s.
+- **Her spindle detector (Q9):** 3rd-order Butterworth 8–15 Hz, squared, 0.25-s moving average, threshold 0.8 × SD of the smoothed power over the whole recording, events of 0.5–10 s. Not restricted to NREM. The helper functions (`TriggerPoints`, `TriggerPointsEnd`, `PairEvents`) were not sent, but are simple to rewrite.
+- **EEG channel (checked 2026-12-09):** all 26 `.exp` files have only three channels switched on: `EMG`, `EEGFP`, `TTL`. `EEG2` and `EEG3` are listed in the setup but not recorded. The `.bin` holds those three as interleaved little-endian uint16. The scored `eeg` is channel 2 (`EEGFP`) and the scored `emg` is channel 1, in all 26 (cross-correlation r ≈ 1.0; 0.74–0.96 in first-run 17 and 9_2 and second-run 9; the offset equals the trimmed start). So her `Data(2,:)` is `EEGFP`, not `EEG2`, in these files, and it is the only EEG channel for spindles.
+
 ## Questions Worth Clarifying Later
 
-Answered by Tina on 2026-12-09 (above): design is baseline vs. 30 days after SNI; albumin is wanted; her goals are the nine questions. Still open:
+Answered on 2026-12-09 (above): design, groups, usable sessions, MA definition, her methods. Still open:
 
-1. **Is there a sham group in this cohort, or are all 11 mice SNI?** If all are SNI, run 1 vs. run 2 mixes pain with ~10 weeks of time since implant (sensor expression and fiber signal change) and, in run 1, time of day. Her earlier cohort had shams. Probably in the per-mouse overview.
-2. **Which recordings are usable, and which of the repeat sessions (mice 1, 3, 9, 11) to use.** In the overview.
-3. **How she defines a microarousal** (maximum wake-bout length; any EMG criterion).
-4. **How her NE amplitude and frequency were computed** (peak-detection settings, minimum prominence, NREM bout length), so Q3 is a real reproduction.
-5. **For spindles (Q9):** the Viewpoint `.exp` lists three EEG channels per mouse (`EEGFP`, `EEG2`, `EEG3`, plus `EMG`, `TTL`; seen in run 1 mouse 1), but `*_scored.mat` holds one `eeg` trace, source unknown. Ask where the electrodes are, which channel the scored files use, which to use for spindles, and whether she has a preferred detector.
+1. **The 405 fit window** (`mouse{7}:mouse{8}`) behind the scored `ne`. Only matters if we re-extract NE from the tanks alongside albumin.
+2. **Where `EEGFP` sits** (frontal–parietal?), and whether her 2025 script's recordings had EEG2 enabled. Reported to her as part of the channel answer.
+3. **What looks wrong in first-run M1's EEG.** Her screenshot shows EEG larger in wake than in NREM, the reverse of normal.
 
 Held back on purpose (don't change the method): sex/genotype, why the two May 14 EEG files run 5 h.

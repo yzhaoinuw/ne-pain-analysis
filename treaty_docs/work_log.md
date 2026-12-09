@@ -10,6 +10,18 @@ Update this log at the end of any substantive work session unless the user expli
 
 ## 2026-12-09
 
+### Tina's second reply: groups, usable sessions, her methods; EEG channel checked (claude-opus-5-5, effort low)
+
+- Groups: SNI = 1, 3, 5, 9, 11; sham = 13–23 odd. That resolves the confound raised earlier (pain vs. time since implant): the effect is now the run change in SNI against sham.
+- Her per-mouse overview and MATLAB code moved to `reference/` (gitignored, public remote), renamed with a `tina_` prefix. Only page 1 of the overview (quality table) was used; of its screenshots only first-run M1's was opened (EEG larger in wake than NREM, which matches her "strange spectrogram" note). Session picks per mouse are in `project_overview.md`. Scoring was by Klaudia, not Tina; corrected.
+- EEG channel (her question): all 26 `.exp` files enable only `EMG`, `EEGFP`, `TTL`; scored `eeg` = raw channel 2 = `EEGFP` in all 26, by cross-correlation against the `.bin` (uint16, 3 interleaved channels). So her `Data(2,:)` is `EEGFP`, not `EEG2`. Answer for the user to send.
+- Scored `ne` = her smoothed trace (moving-average nulls at exactly 1.017 and 2.035 Hz), so step 1 can run on the scored files with her settings.
+- Decided for step 1: reproduce her numbers first, then our version (peaks per bout, not across joins; a mouse-relative threshold; spectral frequency). Reason: her fixed 1.5 % prominence ties peak rate to signal amplitude. For spindles, keep her detector but take the threshold from NREM only.
+- Throwaway check scripts in the session scratchpad.
+- Verification:
+  - `~/.local/venvs/treaty/bin/treaty validate .`
+  - `git status`: no data or `reference/` files staged
+
 ### Tina's design answers recorded; analysis plan (claude-opus-5-5, effort low)
 
 - Tina answered the 2026-12-07 questions: new cohort, run 1 = baseline, run 2 = 30 days after spared nerve injury, run 3 (sleep deprivation) later; albumin wanted, main interest NE-vascular coupling; nine concrete questions. Her per-mouse overview attachment couldn't be opened; the user is asking for it again. Whether there is a sham group and which repeat sessions to use remain open.
