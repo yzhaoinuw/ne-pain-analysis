@@ -2,7 +2,7 @@
 
 Analysis of norepinephrine (NE) oscillations across sleep states in mice, and how pain changes them. The data are fiber photometry (GRAB-NE, plus a red fluorescent albumin channel) recorded together with EEG/EMG sleep scoring. Experiments by Tina; the analysis was requested by the PI (Maiken) in December 2026 to "drag more out of" data Tina has already analysed.
 
-**Status (2026-12-07): no analysis yet.** We are waiting for answers to our questions on the study design and what is wanted (see [`treaty_docs/next_steps.md`](treaty_docs/next_steps.md)).
+**Status (2026-12-09): no analysis yet.** Tina has answered our design questions: run 1 is baseline, run 2 is 30 days after spared nerve injury (SNI), and the albumin channel is wanted. Her questions and the plan: [`project_overview.md`](project_overview.md#study-design-tinas-answers-2026-12-09), [`treaty_docs/next_steps.md`](treaty_docs/next_steps.md).
 
 ## Data
 

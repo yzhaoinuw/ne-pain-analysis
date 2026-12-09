@@ -6,7 +6,7 @@ This document orients a new agent (or human collaborator) to the codebase. It's 
 
 An analysis repo for Tina's fiber photometry + EEG/EMG experiments on **how sleep and pain alter norepinephrine (NE) oscillations** in mice. The PI (Maiken) asked for it in December 2026, after the glucose NE spectra work (`../GlucoseProjectFiberNE`). Tina has already analysed the data herself; the aim is to get more out of it.
 
-There is **no analysis code yet**. The design and the exact question are pending (see [Questions Worth Clarifying Later](#questions-worth-clarifying-later)). When code arrives, expect Python 3.11 (numpy, scipy, pandas, matplotlib), as in the sister repos, which have reusable pieces: spectra (`../GlucoseProjectFiberNE/spectra/`), TDT extraction (`../GlucoseProjectFiberNE/extraction/`, MATLAB) and NE by sleep state (`../ne-sleep-state-analysis/ne_by_state.py`).
+There is **no analysis code yet**. The design and Tina's questions are in [Study Design](#study-design-tinas-answers-2026-12-09); a few details are still open ([Questions Worth Clarifying Later](#questions-worth-clarifying-later)). When code arrives, expect Python 3.11 (numpy, scipy, pandas, matplotlib), as in the sister repos, which have reusable pieces: spectra (`../GlucoseProjectFiberNE/spectra/`), TDT extraction (`../GlucoseProjectFiberNE/extraction/`, MATLAB) and NE by sleep state (`../ne-sleep-state-analysis/ne_by_state.py`).
 
 ## Active Runtime Path
 
@@ -21,6 +21,7 @@ ne-pain-analysis/
 |- project_overview.md
 |- README.md
 |- data/                     # the recordings, gitignored (see User Data Expectations)
+|- reference/                # material from the experimenters (Tina's earlier figure), gitignored
 |- treaty_docs/
 |  |- treaty_conventions.md
 |  |- next_steps.md
@@ -102,13 +103,40 @@ None yet.
 2. This file's [User Data Expectations](#user-data-expectations)
 3. [`treaty_docs/next_steps.md`](treaty_docs/next_steps.md)
 
+## Study Design (Tina's answers, 2026-12-09)
+
+From Tina's reply to the 2026-12-07 email. Her attached per-mouse overview ("what can be used in each mouse") could not be opened; the user is asking her for it again.
+
+- **This is a new cohort**, not the data behind her earlier SNI finding. Same paradigm, plus the albumin channel and, later, a sleep deprivation run.
+- **Pain model: spared nerve injury (SNI).** First run = baseline; second run = 30 days after the SNI surgery. A third run (sleep deprivation) will come after runs 1 and 2 are compared; details to follow.
+- **Sleep was rescored by Tina** with our sleep-scoring app, which fixed many errors in the older scoring. The `*_scored.mat` files are that rescoring.
+- **Albumin: yes.** Her main question is whether altered NE dynamics in chronic pain go with altered vascular dynamics or disrupted NE-vascular coupling, which might explain the impaired glymphatic function seen in these mice.
+- **Her earlier cohort** (figure kept locally, not in git: `reference/tina_prior_cohort_sni_vs_sham_ne_sleep_fig.png`): GRAB-NE2m in mPFC, SHAM vs. SNI groups, recorded at days 5, 15 and 30. At day 30, SNI mice had larger NE swings around NREM→REM, NREM→MA and NREM→Wake transitions (traces aligned to the NE trough), and NREM NE oscillations of higher frequency (~0.046 vs. 0.016 periods/s) and amplitude (~4.5 vs. 1.6 % ΔF/F), with peak-to-trough amplitude and peak-to-peak period. Sleep amounts and EEG spectra did not differ.
+
+**Tina's questions** (Q-numbers are used in the plan in `treaty_docs/next_steps.md`):
+
+1. Are albumin oscillations altered in amplitude and frequency?
+2. Is the NE-albumin correlation altered in SNI mice?
+3. Can we reproduce the higher NE oscillation amplitude and frequency in NREM?
+4. Does the time lag between NE and albumin oscillations change?
+5. Do larger NE oscillations go with larger or smaller vascular responses in SNI mice?
+6. How do NE and albumin change across NREM→REM, NREM→MA and NREM→Wake transitions?
+7. Are NE and albumin oscillations less regular in SNI mice?
+8. Are NE peaks more likely to be followed by microarousals or awakenings in SNI mice?
+9. Is the relationship between NE oscillations and sleep spindles altered?
+
+She also asked for our own ideas for further analyses.
+
+**Found in the data (2026-12-09):** the scoring has only Wake/NREM/REM, so microarousals (MA) have to be defined as short wake bouts inside NREM. Each recording has 70–170 wake bouts of ≤ 15 s between NREM bouts, but only 3–19 NREM→REM transitions (3 in mouse 5, first run), so per-mouse REM-transition averages will be noisy.
+
 ## Questions Worth Clarifying Later
 
-Sent to Maiken and Tina by email on 2026-12-07 (only questions whose answers change the analysis):
+Answered by Tina on 2026-12-09 (above): design is baseline vs. 30 days after SNI; albumin is wanted; her goals are the nine questions. Still open:
 
-1. Is the pain comparison first run vs. second run in the same mice, or pain vs. control mice? If groups, which mice are in which?
-2. What has Tina already found, and what would she most like to learn about NE that she hasn't got yet?
-3. Should we analyse the albumin (560 nm) signal alongside NE, or focus on NE?
-4. Mice 1, 3, 9 and 11 were recorded twice in the same run. Which session should we use?
+1. **Is there a sham group in this cohort, or are all 11 mice SNI?** If all are SNI, run 1 vs. run 2 mixes pain with ~10 weeks of time since implant (sensor expression and fiber signal change) and, in run 1, time of day. Her earlier cohort had shams. Probably in the per-mouse overview.
+2. **Which recordings are usable, and which of the repeat sessions (mice 1, 3, 9, 11) to use.** In the overview.
+3. **How she defines a microarousal** (maximum wake-bout length; any EMG criterion).
+4. **How her NE amplitude and frequency were computed** (peak-detection settings, minimum prominence, NREM bout length), so Q3 is a real reproduction.
+5. **For spindles (Q9):** the Viewpoint `.exp` lists three EEG channels per mouse (`EEGFP`, `EEG2`, `EEG3`, plus `EMG`, `TTL`; seen in run 1 mouse 1), but `*_scored.mat` holds one `eeg` trace, source unknown. Ask where the electrodes are, which channel the scored files use, which to use for spindles, and whether she has a preferred detector.
 
-Held back on purpose (don't change the method): the pain model, who scored the sleep, brain region, sex/genotype, why the two May 14 EEG files run 5 h.
+Held back on purpose (don't change the method): sex/genotype, why the two May 14 EEG files run 5 h.

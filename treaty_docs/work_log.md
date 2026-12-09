@@ -8,6 +8,19 @@ If today's date already has a `## YYYY-MM-DD` header at the top, add a new `###`
 
 Update this log at the end of any substantive work session unless the user explicitly asks not to document it. **The log records decisions about the project, not the content of the work produced** — the diff already says what changed. See [Work Log Discipline](treaty_conventions.md#work-log-discipline) for what counts as substantive and what to skip.
 
+## 2026-12-09
+
+### Tina's design answers recorded; analysis plan (claude-opus-5-5, effort low)
+
+- Tina answered the 2026-12-07 questions: new cohort, run 1 = baseline, run 2 = 30 days after spared nerve injury, run 3 (sleep deprivation) later; albumin wanted, main interest NE-vascular coupling; nine concrete questions. Her per-mouse overview attachment couldn't be opened; the user is asking for it again. Whether there is a sham group and which repeat sessions to use remain open.
+- Her figure from the earlier cohort was renamed to `reference/tina_prior_cohort_sni_vs_sham_ne_sleep_fig.png` and kept out of git (unpublished; the remote is public). The user hasn't decided whether it may be pushed.
+- Plan: her questions mapped to seven steps in `next_steps.md`, starting with what doesn't depend on the overview: NREM NE oscillations from the scored files (Q3), then albumin extraction from the tanks.
+- Microarousals aren't a scored class, so they must be short wake bouts inside NREM; the cutoff is a question for Tina. NREM→REM transitions are few (3–19 per recording). Throwaway count script in the session scratchpad.
+- Raised for Tina: blood-volume absorption can make the GRAB-NE signal look correlated with albumin; with no shams, pain is mixed with time since implant.
+- Verification:
+  - `~/.local/venvs/treaty/bin/treaty validate .`
+  - `git status`: no data or `reference/` files staged
+
 ## 2026-12-07
 
 ### Data survey, data moved in, repo created (claude-opus-5-5, effort low)
