@@ -10,6 +10,14 @@ Update this log at the end of any substantive work session unless the user expli
 
 ## 2026-12-11
 
+### Step 1 vs. Tina's earlier cohort, wording (claude-opus-5-5, effort low)
+
+- The user asked whether our step 1 result means Tina did something wrong. Answer: no. Her joined-bout method gives the same no-effect answer on this cohort, so the method doesn't explain the disagreement.
+- **Correction:** her earlier cohort did have a baseline (day −2). Its figure shows NE at day 30 only, so whether she checked baseline NE is unknown. That is now a Tina follow-up, and `project_overview.md` is fixed.
+- **Reframed the day-30 comparison:** same direction as her cohort, but SNI ÷ sham is ~1.2 in rate (hers ~2.9) and ~1.1 in amplitude (hers ~2.8), so a baseline difference can't account for the gap between cohorts. The report no longer says day 30 "looks like" her finding. We compare ratios only, because her figure used peak-to-peak period and peak-to-trough amplitude.
+- Verification:
+  - `~/.local/venvs/treaty/bin/treaty validate .`
+
 ### Background cheatsheet (claude-opus-5-5, effort low)
 
 - Added `background.md` at the user's request: plain-terms biology and methods so the user can explain the experiment to others. Kept as a separate file (not merged into `project_overview.md`, which is about code and data) and linked from `AGENTS.md` and `README.md`. Results stay in `reports/`; the cheatsheet only links to them.
