@@ -8,6 +8,15 @@ If today's date already has a `## YYYY-MM-DD` header at the top, add a new `###`
 
 Update this log at the end of any substantive work session unless the user explicitly asks not to document it. **The log records decisions about the project, not the content of the work produced** — the diff already says what changed. See [Work Log Discipline](treaty_conventions.md#work-log-discipline) for what counts as substantive and what to skip.
 
+## 2026-12-11
+
+### Background cheatsheet (claude-opus-5-5, effort low)
+
+- Added `background.md` at the user's request: plain-terms biology and methods so the user can explain the experiment to others. Kept as a separate file (not merged into `project_overview.md`, which is about code and data) and linked from `AGENTS.md` and `README.md`. Results stay in `reports/`; the cheatsheet only links to them.
+- Surgery date is not in the data: recording dates (baseline 5–7 Mar 2025, day 30 13–18 May) put it around mid-April. The user treats it as minor: one bullet in the 2026-12-09 report's Next steps and a Tina follow-up, along with other unconfirmed cohort details (region, sensor, dye, von Frey).
+- Verification:
+  - `~/.local/venvs/treaty/bin/treaty validate .`
+
 ## 2026-12-09
 
 ### Report on steps 1–2 (claude-opus-5-5, effort low)

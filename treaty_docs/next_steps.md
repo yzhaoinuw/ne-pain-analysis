@@ -35,6 +35,7 @@ Ideas of our own to offer Tina:
 
 - [ ] Tell her the EEG answer: only `EMG`, `EEGFP`, `TTL` were recorded in these files, so `Data(2,:)` is `EEGFP`, not `EEG2`, and it's the channel in the scored files (user to send).
 - [ ] Optional, only if we re-extract NE: the 405 fit window she used.
+- [ ] Minor: surgery date per mouse. Not in the data; recording dates (baseline 5–7 Mar 2025, day 30 13–18 May) put it around mid-April if day 30 is exact. Noted in the 2026-12-09 report's Next steps. Same batch, also minor: brain region and sensor version, albumin dye and route, whether von Frey was tested (listed in `background.md`).
 - [ ] Mouse 23 baseline albumin: she rated it "not good", but it looks clean in our extraction. What did she see?
 - [ ] Step 1 result for her (user decides how): not reproduced in this cohort; her joined-bout method and our continuous count agree on that. NE peaks in NREM often fall inside MAs, which her joins cut out.
 

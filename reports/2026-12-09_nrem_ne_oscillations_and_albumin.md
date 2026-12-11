@@ -99,6 +99,7 @@ These will be reported with and without. Without them, mouse 13 has no usable al
 - **Albumin oscillations in NREM (her Q1, Q7):** albumin swings in NREM are small (SD about 0.4–1.1 % once the slow drift is removed), so Tina's 1.5 % NE threshold can't be reused. First check whether albumin has its own rhythm in NREM or only follows NE.
 - **NE–albumin coupling in NREM (Q2, Q4, Q5),** allowing for the light absorption described above; SNI vs. sham, change from baseline.
 - Later: NE and albumin around state transitions (Q6), NE peaks and arousals (Q8), sleep spindles (Q9).
+- **Small question for Tina: when was the surgery?** We don't have the dates. Baseline was recorded 5–7 March 2025 and day 30 on 13–18 May, about 10 weeks apart, so the surgery was probably around mid-April. Comparing against sham accounts for that gap, but it would help to know the exact date for each mouse.
 
 ## Appendix: terms explained
 

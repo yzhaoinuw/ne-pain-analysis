@@ -24,4 +24,4 @@ data/
 
 ## Repo
 
-Code and docs only for now. Start at [`AGENTS.md`](AGENTS.md) (agents) or [`project_overview.md`](project_overview.md) (people). Sister repos: `GlucoseProjectFiberNE` (NE oscillation spectra) and `ne-sleep-state-analysis` (NE level by sleep state).
+Code and docs only for now. Start at [`AGENTS.md`](AGENTS.md) (agents) or [`project_overview.md`](project_overview.md) (people); [`background.md`](background.md) explains the biology and methods in plain terms. Sister repos: `GlucoseProjectFiberNE` (NE oscillation spectra) and `ne-sleep-state-analysis` (NE level by sleep state).

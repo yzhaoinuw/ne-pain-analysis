@@ -88,6 +88,7 @@ Read these documents only as needed. The map below names each file and when it's
 - `treaty_docs/work_log.md` and `treaty_docs/work_log_archive/` — recent implementation history, decisions, experiment outcomes, and verification breadcrumbs. Default to reading the two most recent dated entries; find anchors with `rg -n '^## [0-9]{4}-[0-9]{2}-[0-9]{2}' treaty_docs/work_log.md`.
 - `treaty_docs/next_steps.md` — unfinished work from previous sessions. The "Currently Hot" pointer at the top names the active threads; read it first.
 - `project_overview.md` — codebase structure, for onboarding or when a task touches an unfamiliar area. "What Looks Active vs. Legacy" and "Authored vs. Derived" are the two maps to check before editing anything.
+- `background.md` — plain-terms biology and methods cheatsheet (SNI, NE/LC, sleep scoring, photometry, albumin, design). For explaining the project, or when a domain term is unclear; add new background there, not here.
 - `README.md` — user-facing setup, packaging, usage, and input-file expectations.
 - `CONTRIBUTING.md` (if present) — collaboration workflow, branch/test expectations, documentation conventions.
 
