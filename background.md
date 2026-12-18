@@ -62,7 +62,7 @@ During NREM sleep, NE does not stay flat. It rises and falls about once a minute
 - **Group × run.** The pain effect is **how much SNI mice changed from baseline compared with how much sham mice changed**. A difference at day 30 alone could already have existed at baseline, which is what we found for peak rate.
 - **One value per mouse.** A 3-h recording has thousands of seconds and dozens of NE peaks, but those aren't independent samples. The mouse is the unit (treating them as independent is called pseudoreplication).
 - **Small n.** With 5 vs. 6 mice, only large effects can be detected reliably. "No difference" means none big enough to see, not proof of none.
-- Test names, prominence, P90–P10 and CV are explained in the appendix of [`reports/2026-12-09_nrem_ne_oscillations_and_albumin.md`](reports/2026-12-09_nrem_ne_oscillations_and_albumin.md#appendix-terms-explained).
+- Test names, prominence, P90–P10 and CV are explained in the appendix of [`reports/nrem_ne_oscillations.md`](reports/nrem_ne_oscillations.md#terms-explained).
 
 ## Not yet known for this cohort
 

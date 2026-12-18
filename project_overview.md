@@ -26,7 +26,7 @@ ne-pain-analysis/
 |- ne_oscillations.py        # step 1: NREM NE oscillations
 |- extract_albumin.py        # step 2: albumin + 405 from the tanks -> derived/ (gitignored)
 |- results/, figures/        # outputs, tracked
-|- reports/                  # dated write-ups for the user, PI and Tina
+|- reports/                  # living write-ups for the user, PI and Tina, one per question
 |- tests/
 |- data/                     # the recordings, gitignored (see User Data Expectations)
 |- reference/                # Tina's material, gitignored: earlier figure, per-mouse overview (.docx), her MATLAB NE/spindle code

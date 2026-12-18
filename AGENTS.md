@@ -39,7 +39,7 @@ python ne_oscillations.py
 python -m pytest -q tests
 ```
 
-Write-ups go in `reports/YYYY-MM-DD_<topic>.md` (same layout as `../ne-sleep-state-analysis/reports/`): plain terms, figures linked from `figures/`, every number traceable to `results/`. Peak rates are per minute of NREM.
+Write-ups are living reports in `reports/`, one per question (index: `reports/README.md`): follow the `analysis-reports` skill (`../minimalistic-writing-skills/skills/analysis-reports/SKILL.md`). Peak rates are per minute of NREM.
 
 Albumin from the raw tanks (step 2; ~5 min; writes `derived/albumin/` (gitignored), `results/albumin_extraction/`, `figures/albumin_extraction/`). Needs `tdt` (see Runtime Environment); rerun only if the extraction changes:
 

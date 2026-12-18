@@ -8,6 +8,19 @@ If today's date already has a `## YYYY-MM-DD` header at the top, add a new `###`
 
 Update this log at the end of any substantive work session unless the user explicitly asks not to document it. **The log records decisions about the project, not the content of the work produced** — the diff already says what changed. See [Work Log Discipline](treaty_conventions.md#work-log-discipline) for what counts as substantive and what to skip.
 
+## 2026-12-18
+
+### Reports restructured with the analysis-reports skill (claude-opus-5-5, effort low)
+
+- The user asked to try their own `analysis-reports` skill (`../minimalistic-writing-skills`, pulled to `327ca36`). It is linked into `~/.claude/skills/` and `AGENTS.md` now points to it in place of the old dated-report rule.
+- **Split the one dated report into two living reports**, each owning one question: `reports/nrem_ne_oscillations.md` (step 1, Tina's Q3/Q7 for NE) and `reports/albumin_signal.md` (step 2, groundwork for the coupling questions). The old file was renamed by `git mv`, not archived: a restructure of the same content, not a superseded version. Added the `reports/README.md` index.
+- Step 3 (albumin oscillations) extends `albumin_signal.md`. Whether step 4 (coupling) gets its own report is decided when it is written.
+- "Other findings for Tina" became the albumin report's appendix "Data checks on the raw recordings", since they came from reading the tanks. The EEG answer lives there too. Our own run decisions (10-s blanking, mouse 13 cut, mouse 9 with/without, poor albumin) are now numbered assumptions.
+- Numbers carried over unchanged. No script was rerun.
+- Verification:
+  - `~/.local/venvs/treaty/bin/treaty validate .`
+  - Relative link and anchor check over `reports/`, `background.md`, `next_steps.md`
+
 ## 2026-12-11
 
 ### Step 1 vs. Tina's earlier cohort, wording (claude-opus-5-5, effort low)

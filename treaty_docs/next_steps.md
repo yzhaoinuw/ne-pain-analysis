@@ -6,7 +6,7 @@ Use this checklist alongside `work_log.md`.
 
 Active threads — read these first to know what work is in flight:
 
-- [Analysis plan for Tina's questions](#analysis-plan-for-tinas-questions-claude-opus-5-5-effort-low): steps 1–2 done and written up in [`reports/2026-12-09_nrem_ne_oscillations_and_albumin.md`](../reports/2026-12-09_nrem_ne_oscillations_and_albumin.md); the user reads it before we go on. Next: steps 3–4 (albumin oscillations, NE-albumin coupling).
+- [Analysis plan for Tina's questions](#analysis-plan-for-tinas-questions-claude-opus-5-5-effort-low): steps 1–2 done and written up in [`reports/nrem_ne_oscillations.md`](../reports/nrem_ne_oscillations.md) and [`reports/albumin_signal.md`](../reports/albumin_signal.md); the user reads them before we go on. Steps 3–4 extend the albumin report or start a coupling report. Next: steps 3–4 (albumin oscillations, NE-albumin coupling).
 - [Follow-ups for Tina](#follow-ups-for-tina-claude-opus-5-5-effort-low): the EEG channel answer and the step 1 result go back to her; nothing blocks the analysis.
 
 When an agent (or human) creates or significantly updates a thread/plan here, include model + version, effort/thinking mode, and token budget (if known) in parentheses after the thread name or at the end of the status line, using the same compact convention as `work_log.md`.
