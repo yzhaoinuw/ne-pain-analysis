@@ -8,6 +8,7 @@ Active threads — read these first to know what work is in flight:
 
 - [Analysis plan for Tina's questions](#analysis-plan-for-tinas-questions-claude-opus-5-5-effort-low): steps 1–2 done and written up in [`reports/nrem_ne_oscillations.md`](../reports/nrem_ne_oscillations.md) and [`reports/albumin_signal.md`](../reports/albumin_signal.md); the user reads them before we go on. Steps 3–4 extend the albumin report or start a coupling report. Next: steps 3–4 (albumin oscillations, NE-albumin coupling).
 - [Follow-ups for Tina](#follow-ups-for-tina-claude-opus-5-5-effort-low): the EEG channel answer and the step 1 result go back to her; nothing blocks the analysis.
+- Data overview report (claude-opus-5-5): the `analysis-reports` skill now puts data checks in a first report, `reports/data_overview.md` (minimalistic-writing-skills `727e0e4`, from its issue #1). Move the albumin report's "Data checks on the raw recordings" appendix there, add the report first in `reports/README.md`, and keep in the albumin report only the data problems that change its numbers, linking to the overview. Not started; do it when the user asks.
 
 When an agent (or human) creates or significantly updates a thread/plan here, include model + version, effort/thinking mode, and token budget (if known) in parentheses after the thread name or at the end of the status line, using the same compact convention as `work_log.md`.
 
