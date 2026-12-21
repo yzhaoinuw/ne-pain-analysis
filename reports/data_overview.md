@@ -3,9 +3,9 @@
 *Last revised 2026-12-21. Code: [`data_overview.py`](../data_overview.py); recording used per mouse: [`sessions.py`](../sessions.py). Numbers: [`results/data_overview/stats_summary.txt`](../results/data_overview/stats_summary.txt), per recording in [`per_recording.csv`](../results/data_overview/per_recording.csv); fiber and albumin checks in [`results/albumin_extraction/extraction_check.csv`](../results/albumin_extraction/extraction_check.csv) ([`extract_albumin.py`](../extract_albumin.py)).*
 
 This report checks the uploaded recordings against what Tina told us about them and shows what they look like,
-before the other reports answer her questions. Each mouse was recorded twice: **before surgery** and **after
-surgery**, 30 days after the SNI or sham operation (Tina's "baseline" and "day 30"). The sleep deprivation
-recordings are not uploaded yet. It answers:
+before the other reports answer her questions. Each mouse was recorded twice:
+**before surgery** (5–7 March 2025) and **after surgery** (13–18 May 2025; Tina's "baseline" and "day 30"), with the SNI or sham operation in between. The
+sleep deprivation recordings are not uploaded yet. It answers:
 
 1. Does the data match what we were told?
 2. What do the recordings look like?
@@ -110,8 +110,8 @@ These are descriptions, not comparisons. Whether sleep differs between SNI and s
 
 1. **Surgery dates:** when was each mouse operated on? The recordings before surgery were made 5–7 March 2025
    and those after on 13–18 May, about 10 weeks apart, so the surgery was probably around mid-April. Comparing
-   against sham accounts for the gap. The exact dates would show whether "30 days after surgery" is the same
-   delay for every mouse.
+   against sham accounts for the gap. The exact dates would show how long after surgery each mouse was
+   recorded, and whether that delay differs between mice.
 2. **Mouse 23's albumin before surgery:** Tina rated it "not good", but it looks clean to us, with clear REM rises
    and the normal sign of blood volume (it moves against the 405 reference, r = −0.53). What did she see? If there
    is a problem we missed, it drops out of the albumin analysis; for now it is kept.

@@ -12,7 +12,7 @@ microarousals: 66-169 (median 99); per hour of NREM 36-81 (median 52)
 NREM->REM transitions: 3-13 (median 9); with REM >= 90 s: 1-6 (median 4)
 NE SD in NREM + MA (% dF/F): 1.16-2.57 (median 2.05)
 
-== run 2, 30 days after surgery
+== run 2, after surgery
 dates: 2025-05-13, 2025-05-14, 2025-05-15, 2025-05-16, 2025-05-17, 2025-05-18; start times 08:45-08:55
 scoring length (min): 180-304 (median 181); unscored where NE exists (min): 0.0-0.0 (median 0.0)
 NE length (min): 179-185 (median 180)

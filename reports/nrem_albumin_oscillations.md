@@ -3,8 +3,8 @@
 *Last revised 2026-12-21. Code: [`albumin_oscillations.py`](../albumin_oscillations.py); recording used per mouse: [`sessions.py`](../sessions.py). Numbers: [`results/albumin_oscillations/stats_summary.txt`](../results/albumin_oscillations/stats_summary.txt), per recording in [`per_recording.csv`](../results/albumin_oscillations/per_recording.csv), every test in [`stats.csv`](../results/albumin_oscillations/stats.csv). Preliminary: how much of albumin's link to NE is optical rather than vascular is the next step ([next steps](../treaty_docs/next_steps.md#analysis-plan-for-tinas-questions-claude-opus-5-5-effort-low)).*
 
 Albumin marks blood volume. In NREM sleep it dips when NE rises ([albumin report](albumin_signal.md)).
-This report asks whether the nerve injury changes those albumin swings from before to after surgery (30 days
-after the SNI or sham operation; Tina's "baseline" and "day 30"), as [step 1](nrem_ne_oscillations.md) did for
+This report asks whether the nerve injury changes those albumin swings from before surgery (5–7 March 2025) to
+after it (13–18 May 2025; Tina's "baseline" and "day 30"), as [step 1](nrem_ne_oscillations.md) did for
 NE. It covers Tina's question 1, and question 7 for albumin. To measure albumin "oscillations" we first have to
 know whether albumin has a rhythm of its own or only follows NE. The strength and timing of the NE–albumin link
 (her questions 2, 4 and 5) come in the next report. It answers:

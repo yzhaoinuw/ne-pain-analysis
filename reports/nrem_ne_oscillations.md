@@ -3,9 +3,8 @@
 *Last revised 2026-12-21. Code: [`ne_oscillations.py`](../ne_oscillations.py); recording used per mouse: [`sessions.py`](../sessions.py). Numbers: [`results/ne_oscillations/stats_summary.txt`](../results/ne_oscillations/stats_summary.txt), per recording in [`per_recording.csv`](../results/ne_oscillations/per_recording.csv), every test in [`stats.csv`](../results/ne_oscillations/stats.csv).*
 
 In NREM sleep, NE rises and falls about once a minute ([background](../background.md)). Tina's earlier cohort found
-faster and larger swings in SNI mice than in shams 30 days after surgery. Here each mouse was recorded twice:
-**before surgery** and **after surgery**, 30 days after the SNI or sham operation (Tina's "baseline" and "day
-30"). This report tests whether the nerve injury changes the swings from before to after surgery. It covers Tina's
+faster and larger swings in SNI mice than in shams after surgery. Here each mouse was recorded twice:
+**before surgery** (5–7 March 2025) and **after surgery** (13–18 May 2025; Tina's "baseline" and "day 30"), with the SNI or sham operation in between. This report tests whether the nerve injury changes the swings from before to after surgery. It covers Tina's
 question 3, and question 7 for NE. It can't yet say anything about the sleep deprivation run (not uploaded) or
 about other times after surgery. It answers:
 
@@ -92,7 +91,7 @@ line: Tina's 1.5 %.*
 ## Methodology
 
 **Given:** 5 SNI mice (1, 3, 5, 9, 11) and 6 shams (13, 15, 17, 19, 21, 23), each recorded for about 3 h before
-surgery and again 30 days after it. The NE trace is the one in the scored files: Tina's processed trace
+surgery and again after it. The NE trace is the one in the scored files: Tina's processed trace
 (ΔF/F against the 405 nm reference, smoothed, 10 samples per second). Klaudia scored sleep per second. What the
 recordings hold and look like, and the checks on them, are in the [data overview](data_overview.md).
 
@@ -122,7 +121,7 @@ other side of the gap; some are artefacts of the join.*
 
 - **5 SNI vs. 6 sham mice.** A difference in the change as large as one between-mouse standard deviation could
   easily be missed. "No difference" here means none large enough to detect, not proof that there is none.
-- **One time after surgery (30 days).** Whether the injury changes NE oscillations at another time, or after
+- **One time after surgery.** Whether the injury changes NE oscillations at another time, or after
   sleep deprivation, is open.
 - **Peaks come from Tina's processed NE trace at 10 samples per second,** not her full-rate trace. Its smoothing
   makes the difference small, but her own numbers may differ slightly from ours.

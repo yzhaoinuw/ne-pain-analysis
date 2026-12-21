@@ -27,7 +27,7 @@ import sessions as S
 INK, INK2 = "#1f1f1f", "#6b6b6b"
 REM_SHADE, WAKE_SHADE = "#f3d9ec", "#fbecc8"
 REM_LONG_S = 90  # Tina's minimum REM episode for her NREM->REM transition traces
-RUN_NAME = {1: "before surgery", 2: "30 days after surgery"}
+RUN_NAME = {1: "before surgery", 2: "after surgery"}
 
 
 def tank_start(tank, data):

@@ -10,9 +10,16 @@ Update this log at the end of any substantive work session unless the user expli
 
 ## 2026-12-21
 
+### "30 days" dropped from the run names (claude-opus-5-5, effort low)
+
+- **"After surgery" no longer says "30 days after".** Surgery dates are not in the data and the after-surgery recordings span 13–18 May (68–73 days after each mouse's first recording), so the delay may differ between mice; claiming exactly 30 days was confusing (user). Reports give the recording dates instead, once, with Tina's "baseline"/"day 30" names. If Tina's dates show the delay varies, it could be a factor in the analysis (data overview question 1).
+- Verification:
+  - Reran `data_overview.py`, `ne_oscillations.py`, `albumin_oscillations.py` and `extract_albumin.py` (fiber check 22/22); only the run-2 wording in the three `stats_summary.txt` files changed.
+  - `black -l 110 --check *.py tests`, `pytest -q tests` (21 passed), `treaty validate .`, report link check (0 bad).
+
 ### Naming, data overview report, step 3 (claude-opus-5-5, effort low)
 
-- **Runs are named "before surgery" / "after surgery"** in reports, figures and summaries, at the user's request ("day 30" made the reader remember what it means). Each report defines the pair once (after = 30 days after the SNI or sham operation, Tina's "baseline"/"day 30"). Recorded in `AGENTS.md` reminders. `run` 1/2 stays in code and CSVs.
+- **Runs are named "before surgery" / "after surgery"** in reports, figures and summaries, at the user's request ("day 30" made the reader remember what it means). Each report defines the pair once (Tina's "baseline"/"day 30"; see the next session for the "30 days"). Recorded in `AGENTS.md` reminders. `run` 1/2 stays in code and CSVs.
 - **Data overview report added** (`reports/data_overview.md`, `data_overview.py`), as the updated `analysis-reports` skill asks: what we were told vs. what the data shows, every recording's NE over its scoring, and a problems table. The albumin report's data-checks appendix, the surgery-date question and the mouse 23 question moved there; the NE and albumin reports keep only what changes their numbers and link to it.
 - **Start times come from the TDT block file name** (local clock); the tank header's `start_time` is UTC (1 h off in March, 2 h in May), and Python on the cluster renders it in EST, 6 h off. Sleep amounts are counted only over the part with NE (mice 5 and 9 after surgery have 5 h of scoring, 3 h of photometry).
 - **Step 3 got its own report** (`reports/nrem_albumin_oscillations.md`), not an extension of the albumin-signal report as planned on 2026-12-18: it answers its own Tina question (Q1) and mirrors the NE report.

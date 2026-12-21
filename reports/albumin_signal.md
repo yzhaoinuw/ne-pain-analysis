@@ -4,8 +4,8 @@
 
 Tina's main interest is how NE and blood volume move together in NREM sleep. Blood volume is read from red
 fluorescent albumin ([background](../background.md#albumin-the-blood-volume-channel)), which is not in the scored
-files, so it has to come from the raw recordings. Each mouse was recorded **before surgery** and **after
-surgery**, 30 days after the SNI or sham operation (Tina's "baseline" and "day 30"). This report gets the albumin
+files, so it has to come from the raw recordings. Each mouse was recorded
+**before surgery** (5–7 March 2025) and **after surgery** (13–18 May 2025; Tina's "baseline" and "day 30"), with the SNI or sham operation in between. This report gets the albumin
 signal ready for her questions on coupling (1, 2, 4, 5 and 7) and checks which recordings can be used. The albumin
 oscillations are in [their own report](nrem_albumin_oscillations.md); the coupling analysis comes next. It answers:
 
