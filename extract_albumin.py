@@ -216,7 +216,7 @@ def fig_qc(traces, run, path):
     axes[-1].set_xlim(-2, t_end + 2)
     axes[-1].set_xlabel("Time (min)", fontsize=9, color=INK)
     fig.suptitle(
-        f"Albumin dF/F (%), run {run} ({'baseline' if run == 1 else 'day 30'}), 1-s means. "
+        f"Albumin dF/F (%), {'before surgery' if run == 1 else '30 days after surgery'}, 1-s means. "
         "Pink = REM, yellow = wake >= 15 s, (poor) = poor albumin",
         fontsize=10, color=INK,
     )  # fmt: skip

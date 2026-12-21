@@ -44,8 +44,8 @@ NOISY_NE = {(9, 2)}
 # Albumin to report with and without. Blood absorbs 405 light, so in good recordings the fast part of
 # NREM albumin (5-min running mean removed) and 405 are clearly anticorrelated (r -0.26 to -0.61 in all
 # 19 others). In these three that signature is absent or weak (r +0.04, +0.02, -0.12), so the red signal
-# is mostly not blood volume: 9 day 30 (Tina: very noisy), 13 day 30 (Tina: noisy), 13 baseline (also
-# drifts with 405 before its optical step). Tina also rated 23 baseline "not good", but its albumin looks
+# is mostly not blood volume: 9 run 2 (Tina: very noisy), 13 run 2 (Tina: noisy), 13 run 1 (also
+# drifts with 405 before its optical step). Tina also rated 23 run 1 "not good", but its albumin looks
 # clean (r -0.53, clear REM rises): kept, question to Tina.
 POOR_ALB = {(9, 2), (13, 1), (13, 2)}
 # Optical artefact: NE, albumin and 405 all step at ~163.8 min (fiber or cable). Data from here on is NaN.

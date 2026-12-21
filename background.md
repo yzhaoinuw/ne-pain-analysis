@@ -4,7 +4,7 @@ The biology and methods behind this project, in plain terms, for explaining the 
 
 ## The experiment in two minutes
 
-Mice were implanted with an optical fiber in the brain and EEG/EMG electrodes, and recorded for about 3 h of daytime sleep. The fiber measures two things: **norepinephrine (NE)**, through a green sensor that lights up when NE binds, and **blood volume**, through red fluorescent albumin in the blood. Each mouse was recorded once at baseline (March 2025), then had either a **spared nerve injury** (SNI, a chronic pain model; 5 mice) or a **sham** operation (6 mice), and was recorded again 30 days later (May 2025).
+Mice were implanted with an optical fiber in the brain and EEG/EMG electrodes, and recorded for about 3 h of daytime sleep. The fiber measures two things: **norepinephrine (NE)**, through a green sensor that lights up when NE binds, and **blood volume**, through red fluorescent albumin in the blood. Each mouse was recorded once **before surgery** (March 2025), then had either a **spared nerve injury** (SNI, a chronic pain model; 5 mice) or a **sham** operation (6 mice), and was recorded again 30 days later, **after surgery** (May 2025). Tina calls the two recordings "baseline" and "day 30".
 
 During NREM sleep, NE does not stay flat. It rises and falls about once a minute, and each fall lets blood vessels widen. That cycle is thought to support memory and to pump fluid through the brain that clears waste. **The question:** does chronic pain change this NE rhythm and its effect on blood vessels? Tina's earlier cohort suggested faster, larger NE swings in SNI mice. This cohort adds the blood-volume channel.
 
@@ -12,7 +12,7 @@ During NREM sleep, NE does not stay flat. It rises and falls about once a minute
 
 - **The surgery.** The sciatic nerve in the thigh splits into three branches: tibial, common peroneal and sural. SNI ties off and cuts the first two and leaves the **sural branch intact ("spared")** (Decosterd & Woolf 2000). **Sham** mice have the same surgery, with the nerve exposed but not touched. Comparing against sham accounts for the effects of surgery, anaesthesia, time and repeated recording.
 - **Why cutting nerves causes more pain, not less.** The paw skin served by the cut branches goes numb, but the skin served by the spared sural branch becomes **hypersensitive**. Three processes are involved: (1) the injured fibres fire on their own; (2) the nearby healthy sural fibres become more excitable through inflammation and degeneration around them; (3) the spinal cord turns up its gain (**central sensitisation**) and its pain-damping circuits weaken, so normal touch is relayed as pain.
-- **How pain is measured.** Thin von Frey filaments are pressed against the paw. After SNI, a touch too light to bother a normal mouse makes it pull the paw away. That is **mechanical allodynia**, pain from something that shouldn't hurt. (**Hyperalgesia** is a stronger response to something that already hurts.) It starts within days and lasts for months, so **day 30** counts as established chronic pain, not leftover surgical pain.
+- **How pain is measured.** Thin von Frey filaments are pressed against the paw. After SNI, a touch too light to bother a normal mouse makes it pull the paw away. That is **mechanical allodynia**, pain from something that shouldn't hurt. (**Hyperalgesia** is a stronger response to something that already hurts.) It starts within days and lasts for months, so **30 days after surgery** counts as established chronic pain, not leftover surgical pain.
 - **Why it's used:** it mimics human neuropathic pain, where patients often have numb patches next to patches where light touch hurts.
 
 ## Pain and sleep
@@ -59,7 +59,7 @@ During NREM sleep, NE does not stay flat. It rises and falls about once a minute
 
 ## Design and statistics, in plain terms
 
-- **Group × run.** The pain effect is **how much SNI mice changed from baseline compared with how much sham mice changed**. A difference at day 30 alone could already have existed at baseline, which is what we found for peak rate.
+- **Group × run.** The pain effect is **how much SNI mice changed from before to after surgery compared with how much sham mice changed**. A difference after surgery alone could already have existed before surgery, which is what we found for peak rate.
 - **One value per mouse.** A 3-h recording has thousands of seconds and dozens of NE peaks, but those aren't independent samples. The mouse is the unit (treating them as independent is called pseudoreplication).
 - **Small n.** With 5 vs. 6 mice, only large effects can be detected reliably. "No difference" means none big enough to see, not proof of none.
 - Test names, prominence, P90–P10 and CV are explained in the appendix of [`reports/nrem_ne_oscillations.md`](reports/nrem_ne_oscillations.md#terms-explained).
