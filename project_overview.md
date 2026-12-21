@@ -11,7 +11,9 @@ The design and Tina's questions are in [Study Design](#study-design-tinas-answer
 ## Active Runtime Path
 
 - [`sessions.py`](sessions.py): groups, the chosen recording per mouse and run (from Tina's overview), loading a `*_scored.mat`, bouts and the microarousal rule (wake bout <= 14 s between NREM). Every analysis script imports it.
+- [`data_overview.py`](data_overview.py): per-recording facts (date and local start time from the TDT block file name, lengths, sleep amounts, microarousals, NREM→REM transitions, NE spread) and every recording's NE over its scoring, per run. Describes only; no group tests. Writes `results/data_overview/` and `figures/data_overview/`.
 - [`ne_oscillations.py`](ne_oscillations.py): step 1, NREM NE oscillation rate, amplitude and regularity (Q3, Q7). Reproduces Tina's method (bouts joined, MATLAB `findpeaks` order: prominence before distance) next to ours (continuous trace, peaks in NREM or MA). Writes `results/ne_oscillations/` (`per_recording.csv`, `stats.csv`, `stats_summary.txt`) and `figures/ne_oscillations/`.
+- [`albumin_oscillations.py`](albumin_oscillations.py): step 3, NREM albumin oscillations (Q1, Q7) on the slow albumin (5-min running mean removed, low-passed at 0.1 Hz): dip rate with a threshold sweep, dip size, SD, CV of dip intervals, dips coinciding with NE peaks against a time-shifted chance level, and NREM spectra and NE–albumin coherence. Reuses step 1's peak finder and stats. Writes `results/albumin_oscillations/` and `figures/albumin_oscillations/`.
 - [`extract_albumin.py`](extract_albumin.py): step 2, albumin (red) and 405 from the TDT tanks onto the scored `ne` time base: ΔF/F against a 2nd-order polynomial baseline, then Tina's NE smoothing and ×100 downsampling. Checks the fiber per recording, repairs corrupted blocks. Writes `derived/albumin/M<mouse>_run<run>.npz` (gitignored; read with `sessions.load_albumin`), `results/albumin_extraction/extraction_check.csv` and QC figures.
 
 ## Repo Structure Map
@@ -23,8 +25,10 @@ ne-pain-analysis/
 |- project_overview.md
 |- README.md
 |- sessions.py               # groups, chosen recording per mouse/run, loaders, MA rule
+|- data_overview.py          # per-recording facts and NE traces, no comparisons
 |- ne_oscillations.py        # step 1: NREM NE oscillations
 |- extract_albumin.py        # step 2: albumin + 405 from the tanks -> derived/ (gitignored)
+|- albumin_oscillations.py   # step 3: NREM albumin oscillations
 |- results/, figures/        # outputs, tracked
 |- reports/                  # living write-ups for the user, PI and Tina, one per question
 |- tests/

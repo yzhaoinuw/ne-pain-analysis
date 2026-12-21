@@ -8,6 +8,24 @@ If today's date already has a `## YYYY-MM-DD` header at the top, add a new `###`
 
 Update this log at the end of any substantive work session unless the user explicitly asks not to document it. **The log records decisions about the project, not the content of the work produced** — the diff already says what changed. See [Work Log Discipline](treaty_conventions.md#work-log-discipline) for what counts as substantive and what to skip.
 
+## 2026-12-21
+
+### Naming, data overview report, step 3 (claude-opus-5-5, effort low)
+
+- **Runs are named "before surgery" / "after surgery"** in reports, figures and summaries, at the user's request ("day 30" made the reader remember what it means). Each report defines the pair once (after = 30 days after the SNI or sham operation, Tina's "baseline"/"day 30"). Recorded in `AGENTS.md` reminders. `run` 1/2 stays in code and CSVs.
+- **Data overview report added** (`reports/data_overview.md`, `data_overview.py`), as the updated `analysis-reports` skill asks: what we were told vs. what the data shows, every recording's NE over its scoring, and a problems table. The albumin report's data-checks appendix, the surgery-date question and the mouse 23 question moved there; the NE and albumin reports keep only what changes their numbers and link to it.
+- **Start times come from the TDT block file name** (local clock); the tank header's `start_time` is UTC (1 h off in March, 2 h in May), and Python on the cluster renders it in EST, 6 h off. Sleep amounts are counted only over the part with NE (mice 5 and 9 after surgery have 5 h of scoring, 3 h of photometry).
+- **Step 3 got its own report** (`reports/nrem_albumin_oscillations.md`), not an extension of the albumin-signal report as planned on 2026-12-18: it answers its own Tina question (Q1) and mirrors the NE report.
+- **Step 3 design decisions:** albumin above 0.1 Hz is left out (not coherent with NE, same size in NREM/REM/wake, so likely noise); dips (not peaks) of the slow albumin, 10 s apart, 0.5 % prominence (about one SD of slow albumin; a convenience pick, swept 0.25–1.0 %). The size of the swings is a time-domain SD, not band power: a 0.01–0.05 Hz band with 120-s Welch windows lost ~30 % of a 0.02 Hz sine to leakage (caught by a test). Autocorrelation periods were tried for frequency and dropped (NE 70–195 s, unstable).
+- **Step 3 result:** no albumin rhythm of its own; no SNI vs. sham difference in the change; one p < 0.05 (dip rate at 1.0 %, without poor albumin) among 16 uncorrected tests, reported as not established. The zero-lag NE–albumin link points at the optical effect; it is step 4's first job (see `next_steps.md`).
+- Refactor: `ne_oscillations.fig_paired` takes the measures, hollow recordings and title, so step 3 reuses it; step 1's numbers are unchanged.
+- Nothing committed yet; awaiting the user's read of step 3.
+- Verification:
+  - `python ne_oscillations.py` (stats summary changed in two wording lines only), `python extract_albumin.py --tdt-lib <scratch>` (extraction_check.csv unchanged, 22/22 fibers ok), `python data_overview.py`, `python albumin_oscillations.py`
+  - `black -l 110 --check *.py tests`, `python -m pytest -q tests` (21 passed)
+  - Relative link and anchor check over `reports/` and the docs
+  - `~/.local/venvs/treaty/bin/treaty validate .`
+
 ## 2026-12-18
 
 ### Reports restructured with the analysis-reports skill (claude-opus-5-5, effort low)
